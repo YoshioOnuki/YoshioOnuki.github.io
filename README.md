@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-El sitio está en reconstrucción. Hasta la versión 2.0.0 sigue publicada la versión anterior, guardada con la etiqueta `v1.0.0`.
+La versión 2.0.0 publica el sitio completo en HTML; la escena 3D llega en las siguientes versiones. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
