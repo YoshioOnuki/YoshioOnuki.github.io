@@ -12,6 +12,8 @@ import { gzipSync } from 'node:zlib';
 
 // Límites del plan, en KB comprimidos.
 const LIMITES = { inicial: 80, islas: 330 };
+// Datos que la escena descarga aparte (límite del celular).
+const DATOS = { 'datos/trama.json': 150 };
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const KB = 1024;
@@ -76,6 +78,13 @@ for (const pagina of await paginas()) {
 console.log(`Presupuesto: JS inicial ${LIMITES.inicial} KB, islas ${LIMITES.islas} KB (gzip)\n`);
 for (const { pagina, inicial, islas, pasa } of filas) {
   console.log(`${pasa ? 'bien ' : 'PASA '} ${pagina.padEnd(28)} inicial ${enKB(inicial).padStart(9)}   islas ${enKB(islas).padStart(9)}`);
+}
+
+for (const [archivo, limite] of Object.entries(DATOS)) {
+  const peso = await comprimido(archivo);
+  const pasa = peso <= limite * KB;
+  if (!pasa) excedidas++;
+  console.log(`${pasa ? 'bien ' : 'PASA '} ${('/' + archivo).padEnd(28)} datos   ${enKB(peso).padStart(9)}   (límite ${limite} KB)`);
 }
 
 if (excedidas) {
