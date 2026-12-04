@@ -78,13 +78,6 @@ a {
   outline: none;
 }
 
-/* Al cambiar de tema, ninguna transición de color se dispara a la vez. */
-.sin-transiciones *,
-.sin-transiciones *::before,
-.sin-transiciones *::after {
-  transition: none !important;
-}
-
 .contenedor {
   width: 100%;
   max-width: var(--ancho-contenido);

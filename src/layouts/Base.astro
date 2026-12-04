@@ -1,6 +1,6 @@
 ---
-// Marco común de todas las páginas: <head>, tema y movimiento sin parpadeo,
-// salto al contenido, cabecera y pie.
+// Marco común de todas las páginas: <head>, movimiento sin parpadeo, salto al
+// contenido, cabecera y pie. El sitio es solo oscuro.
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource-variable/atkinson-hyperlegible-mono';
 import '../estilos/tokens.css';
@@ -40,30 +40,17 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#010409" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
     <script is:inline>
-      // Antes de pintar: tema y movimiento guardados o, si no hay, los del sistema.
+      // Antes de pintar: el movimiento guardado o, si no hay, el del sistema.
       (() => {
-        const leer = (clave) => {
-          try {
-            return localStorage.getItem(clave);
-          } catch {
-            return null;
-          }
-        };
-        const raiz = document.documentElement;
-        const tema = leer('tema');
-        const movimiento = leer('movimiento');
-        raiz.dataset.tema =
-          tema === 'claro' || tema === 'oscuro'
-            ? tema
-            : matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'oscuro'
-              : 'claro';
-        raiz.dataset.movimiento =
+        let movimiento = null;
+        try {
+          movimiento = localStorage.getItem('movimiento');
+        } catch {}
+        document.documentElement.dataset.movimiento =
           movimiento === 'reducido' || movimiento === 'completo'
             ? movimiento
             : matchMedia('(prefers-reduced-motion: reduce)').matches

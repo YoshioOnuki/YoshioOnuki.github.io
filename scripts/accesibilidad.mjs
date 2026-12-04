@@ -1,4 +1,4 @@
-// Revisa con axe cada página del build, en claro y oscuro, a 1440 y a 390 px,
+// Revisa con axe cada página del build (el sitio es solo oscuro) a 1440 y a 390 px,
 // contra WCAG 2.2 A y AA. Sirve dist/ sin servidor (page.route) y usa el Chrome
 // instalado. Falla si encuentra alguna violación.
 //
@@ -22,7 +22,7 @@ const REGLAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const navegador = await chromium.launch({ channel: 'chrome' });
 let total = 0;
 
-for (const tema of ['light', 'dark']) {
+for (const tema of ['dark']) {
   for (const { nombre, ...vista } of VISTAS) {
     const contexto = await navegador.newContext({ ...vista, colorScheme: tema });
     await contexto.route(`${BASE}/**`, (ruta) => {

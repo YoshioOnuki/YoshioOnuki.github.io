@@ -9,6 +9,7 @@ La versión 2.0.0 publica el sitio completo en HTML; la escena 3D llega en las s
 - [Astro 7](https://astro.build): el sitio sale como HTML estático y el JavaScript llega solo a las islas que lo necesitan.
 - React 19 con [React Three Fiber](https://r3f.docs.pmnd.rs) 9, drei 10 y [Three.js](https://threejs.org) 0.187, solo para la escena 3D.
 - Atkinson Hyperlegible Next y Mono, servidas desde el propio sitio.
+- Solo modo oscuro, con los colores del tema oscuro del perfil de GitHub.
 - GitHub Pages, publicado con GitHub Actions.
 
 ## Comandos
@@ -23,8 +24,8 @@ Requiere Node 22.23.4 o más reciente (ver `.nvmrc`).
 | `npm run preview` | Sirve `dist/` para revisarlo |
 | `npm run check` | Revisa tipos y plantillas |
 | `npm run peso` | Compara el JS de cada página con el presupuesto (después de `build`) |
-| `npm run accesibilidad` | Pasa axe por cada página en claro y oscuro, a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
-| `npm run tokens -- <ruta>` | Regenera los colores desde `scripts/svg/tema.mjs` del perfil |
+| `npm run accesibilidad` | Pasa axe por cada página a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
+| `npm run tokens -- <ruta>` | Regenera los colores desde el tema oscuro de `scripts/svg/tema.mjs` del perfil |
 
 La terminal muestra la actividad de GitHub, que se lee al compilar. En local hace falta un token; sin él, esas filas no aparecen:
 
@@ -37,10 +38,10 @@ GITHUB_TOKEN=$(gh auth token) npm run dev
 ```text
 src/
 ├── pages/          index.astro, 404.astro, sitemap.xml.ts y laboratorio/
-├── layouts/        Base.astro: <head>, tema y movimiento sin parpadeo, cabecera y pie
+├── layouts/        Base.astro: <head>, movimiento sin parpadeo, cabecera y pie
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
-├── scripts/        preferencias.ts: tema y movimiento
+├── scripts/        preferencias.ts: el ajuste de movimiento
 ├── escena/         la isla 3D en React y sus shaders
 └── estilos/        tokens.css (generado) y base.css
 scripts/            tokens.mjs, peso.mjs y accesibilidad.mjs

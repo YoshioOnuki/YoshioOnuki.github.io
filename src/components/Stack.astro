@@ -1,5 +1,5 @@
 ---
-// Stack: los tres grupos del perfil, cada tecnología con su ícono claro u oscuro.
+// Stack: los tres grupos del perfil, cada tecnología con su ícono (versión oscura).
 import { GRUPOS, TAMBIEN } from '../datos/stack';
 ---
 
@@ -18,8 +18,7 @@ import { GRUPOS, TAMBIEN } from '../datos/stack';
             <ul class="tecnologias">
               {items.map(([archivo, nombre]) => (
                 <li class="tecnologia">
-                  <img class="icono-claro" src={`/iconos/claro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
-                  <img class="icono-oscuro" src={`/iconos/oscuro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
+                  <img src={`/iconos/oscuro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
                   <span>{nombre}</span>
                 </li>
               ))}
@@ -90,15 +89,6 @@ import { GRUPOS, TAMBIEN } from '../datos/stack';
     flex: none;
     width: 2.25rem;
     height: 2.25rem;
-  }
-
-  .icono-oscuro,
-  :root[data-tema='oscuro'] .icono-claro {
-    display: none;
-  }
-
-  :root[data-tema='oscuro'] .icono-oscuro {
-    display: block;
   }
 
   .tambien {
