@@ -1,7 +1,7 @@
 // Trayectoria según el CV (actualizado a octubre de 2026), de lo que empezó
 // más tarde a lo que empezó antes. Solo años, para que todas las filas tengan
-// la misma precisión. El trabajo en la UNIA sigue hasta hoy (lo confirmó el
-// usuario el 4 de diciembre de 2026).
+// la misma precisión. Los trabajos en la UNIA y en JN Ingeniería siguen hasta
+// hoy (lo confirmó el usuario el 4 de diciembre de 2026).
 
 export type Cargo = {
   cargo: string;
@@ -40,7 +40,6 @@ export const TRAYECTORIA: Cargo[] = [
     cargo: 'Analista y desarrollador web',
     lugar: 'JN Ingeniería S.C.R.L.',
     desde: 2021,
-    hasta: 2026,
     descripcion:
       'Los servidores VPS de la empresa y su ERP: facturación electrónica con SUNAT, inventarios por obra, seguimiento de proyectos y clientes validados con RENIEC y SUNAT.',
   },
