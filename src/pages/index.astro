@@ -1,6 +1,8 @@
 ---
-// Portada del sitio: todas las secciones en HTML. La escena 3D llega en la fase 3.
+// Portada del sitio: todas las secciones en HTML y, detrás, la placa 3D que las acompaña al bajar.
 import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import Placa from '../components/Placa.astro';
 import Portada from '../components/Portada.astro';
 import SobreMi from '../components/SobreMi.astro';
 import Proyectos from '../components/Proyectos.astro';
@@ -24,10 +26,12 @@ const persona = {
 
 <Base>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(persona)} />
+  <Placa />
   <Portada />
   <SobreMi />
   <Proyectos />
   <Stack />
   <Trayectoria />
   <Contacto />
+  <Entradas />
 </Base>

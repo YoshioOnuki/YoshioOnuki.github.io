@@ -10,8 +10,14 @@ Pasos:
   4. Las islas que no tocan a ninguna otra se unen con vías, como en una placa:
      el árbol mínimo entre componentes, con el par de puntos más cercano.
   5. Dijkstra desde el procesador sobre el grafo de píxeles más las vías.
-  6. Las cadenas entre cruces se simplifican (Ramer-Douglas-Peucker) y se
-     guardan como polilíneas con la distancia en cada vértice.
+  6. Las cadenas entre cruces se rehacen con rectas, como con la rejilla de un
+     programa de diseño: Ramer-Douglas-Peucker borra el temblor del trazo a mano,
+     cada tramo toma la dirección permitida más cercana (0°, 45°, 90° o 135°) y
+     las esquinas son el cruce exacto de rectas vecinas.
+  7. Los nudos del esqueleto (varios píxeles de cruce pegados) se vuelven un
+     solo cruce, donde se cortan las rectas que llegan. Se comprueba que el
+     resultado quede en una sola pieza y se guarda como polilíneas con la
+     distancia en cada vértice.
 
 Uso:
   python3 scripts/kene.py <carpeta public/media/kene del SIGA> public/datos/trama.json
@@ -36,7 +42,7 @@ FUENTE = 'kene-laberinto.webp'
 UMBRAL_TINTA = 0.5  # 0 blanco, 1 negro: las líneas del laberinto son casi negras
 RAMA_MINIMA = 14  # px: ramitas más cortas que esto son ruido del borde ondulado
 COMPONENTE_MINIMA = 30  # px de esqueleto: lo más chico es una mota o un trozo suelto
-TOLERANCIA_RDP = 1.0  # px
+TOLERANCIA_RDP = 2.5  # px: borra el temblor del trazo a mano y deja las esquinas
 
 VECINOS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
@@ -215,6 +221,58 @@ def rdp(puntos: np.ndarray, tolerancia: float) -> np.ndarray:
     return np.nonzero(quedan)[0]
 
 
+DIRECCIONES = np.array([(1, 0), (1, 1), (0, 1), (-1, 1)], dtype=np.float64)
+DIRECCIONES /= np.hypot(DIRECCIONES[:, 0], DIRECCIONES[:, 1])[:, None]
+ESQUINA_MAXIMA = 6.0  # px: si dos rectas se cruzan más lejos que esto de la esquina real, no se fuerza el cruce
+RAMITA = 10.0  # px: una cadena más corta con una punta libre es un resto del trazo, no una línea
+NUDO = 5  # px: una cadena así de corta entre dos cruces es parte de un solo cruce
+
+
+def octilineal(puntos: np.ndarray, cortes: list[int]):
+    """Rehace una cadena con rectas a 0°, 45°, 90° y 135°, como en un programa de
+    diseño con la rejilla activada: cada tramo de RDP toma la dirección permitida
+    más cercana, los tramos seguidos con la misma dirección se unen, cada recta se
+    ajusta a los píxeles que cubre (mínimos cuadrados sobre su normal) y las
+    esquinas son el cruce exacto de rectas vecinas. Devuelve los vértices y, para
+    cada uno, el índice del píxel de la cadena del que sale (para su distancia)."""
+    tramos = []  # [dirección, desde, hasta] en índices de píxel
+    for a, b in zip(cortes, cortes[1:]):
+        v = puntos[b] - puntos[a]
+        if not v.any():
+            continue
+        d = int(np.argmax(np.abs(DIRECCIONES @ (v / np.hypot(*v)))))
+        if tramos and tramos[-1][0] == d:
+            tramos[-1][2] = b
+        else:
+            tramos.append([d, a, b])
+    if not tramos:
+        return [puntos[0], puntos[-1]], [0, len(puntos) - 1]
+
+    rectas = []
+    for d, a, b in tramos:
+        normal = np.array([-DIRECCIONES[d][1], DIRECCIONES[d][0]])
+        rectas.append((normal, float((puntos[a : b + 1] @ normal).mean())))
+
+    def proyectar(p, recta):
+        normal, c = recta
+        return p - (p @ normal - c) * normal
+
+    vertices = [proyectar(puntos[0], rectas[0])]
+    origenes = [0]
+    for (_, _, b), r1, r2 in zip(tramos, rectas, rectas[1:]):
+        esquina = np.linalg.solve(np.array([r1[0], r2[0]]), np.array([r1[1], r2[1]]))
+        if np.hypot(*(esquina - puntos[b])) <= ESQUINA_MAXIMA:
+            vertices.append(esquina)
+            origenes.append(b)
+        else:
+            # Rectas casi paralelas: cada una termina en su punto más cercano a la esquina.
+            vertices += [proyectar(puntos[b], r1), proyectar(puntos[b], r2)]
+            origenes += [b, b]
+    vertices.append(proyectar(puntos[-1], rectas[-1]))
+    origenes.append(len(puntos) - 1)
+    return vertices, origenes
+
+
 def main():
     argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     argumentos.add_argument('fuente', type=Path, help='carpeta public/media/kene del SIGA')
@@ -259,20 +317,157 @@ def main():
     # si la simplificación los borra, la vía queda colgando y no conecta nada.
     extremos_vias = {int(i) for a, b, _ in elegidas for i in (a, b)}
 
-    lineas = []
+    def giro(puntos, cortes, k):
+        a, b = puntos[cortes[k]] - puntos[cortes[k - 1]], puntos[cortes[k + 1]] - puntos[cortes[k]]
+        return abs(a[0] * b[1] - a[1] * b[0]) / max(np.hypot(*a) * np.hypot(*b), 1e-9)
+
+    rehechas = []  # (vértices, píxel de origen de cada vértice, camino)
+    extremos = {}  # píxel de un cruce o una punta -> [(cadena, 0 o -1)]
+    posicion_via = {}  # píxel del extremo de una vía -> punto sobre su recta
+    g = grado(esq)
     for camino in cadenas(esq, indice):
+        # Un lazo sin cruces (no uno que sale y vuelve al mismo cruce).
+        cerrada = len(camino) > 3 and camino[0] == camino[-1] and g[camino[0]] == 2
         puntos = np.array([(x, y) for y, x in camino], dtype=np.float64)
-        forzados = [k for k, (y, x) in enumerate(camino) if indice[y, x] in extremos_vias]
+        cortes = rdp(puntos, TOLERANCIA_RDP).tolist()
+        if cerrada and len(cortes) > 3:
+            # Un lazo empieza en su esquina más marcada, así su primer y último tramo se cruzan ahí.
+            k = max(range(1, len(cortes) - 1), key=lambda k: giro(puntos, cortes, k))
+            camino = camino[cortes[k] : -1] + camino[: cortes[k] + 1]
+            puntos = np.array([(x, y) for y, x in camino], dtype=np.float64)
+            cortes = rdp(puntos, TOLERANCIA_RDP).tolist()
+        vertices, origenes = octilineal(puntos, cortes)
+        if cerrada and len(vertices) > 3:
+            n1, c1 = vertices[1] - vertices[0], vertices[-2] - vertices[-1]
+            normales = np.array([[-n1[1], n1[0]], [-c1[1], c1[0]]])
+            if abs(np.linalg.det(normales)) > 1e-6:
+                esquina = np.linalg.solve(normales, np.array([normales[0] @ vertices[0], normales[1] @ vertices[-1]]))
+                if np.hypot(*(esquina - puntos[0])) <= ESQUINA_MAXIMA:
+                    vertices[0] = vertices[-1] = esquina
+        # Las puntas de las vías quedan como vértices sobre la recta que las contiene.
+        for k, (y, x) in enumerate(camino):
+            if indice[y, x] not in extremos_vias:
+                continue
+            j = max(i for i in range(len(origenes) - 1) if origenes[i] <= k) if k < origenes[-1] else len(origenes) - 2
+            a, b = vertices[j], vertices[j + 1]
+            ab = b - a
+            t = float(np.clip((puntos[k] - a) @ ab / max(ab @ ab, 1e-9), 0, 1))
+            punto = a + t * ab
+            vertices.insert(j + 1, punto)
+            origenes.insert(j + 1, k)
+            posicion_via[int(indice[y, x])] = punto
+        rehechas.append((vertices, origenes, camino))
+        if not cerrada:
+            for lado in (0, -1):
+                extremos.setdefault(int(indice[camino[lado]]), []).append((len(rehechas) - 1, lado))
+
+    # El esqueleto deja varios píxeles de cruce pegados, unidos por cadenas de 1 a
+    # 3 px que se ven como un nudo. Esas cadenas se quitan y su grupo es un solo cruce.
+    padre = {}
+
+    def raiz(p):
+        padre.setdefault(p, p)
+        while padre[p] != p:
+            padre[p] = padre[padre[p]]
+            p = padre[p]
+        return p
+
+    quitadas = set()
+    for c, (vertices, origenes, camino) in enumerate(rehechas):
+        a, b = int(indice[camino[0]]), int(indice[camino[-1]])
+        if a != b and len(camino) <= NUDO and g[camino[0]] >= 3 and g[camino[-1]] >= 3:
+            quitadas.add(c)
+            padre[raiz(a)] = raiz(b)
+    grupos = {}
+    for pixel, llegadas in extremos.items():
+        grupos.setdefault(raiz(pixel), []).extend((c, lado) for c, lado in llegadas if c not in quitadas)
+
+    # Cada cruce queda donde se cortan las rectas que llegan a él (mínimos
+    # cuadrados): una recta que lo atraviesa sigue derecha, sin quiebre.
+    def recta_final(c, lado):
+        vertices = rehechas[c][0]
+        a, b = (vertices[0], vertices[1]) if lado == 0 else (vertices[-1], vertices[-2])
+        d = b - a
+        normal = np.array([-d[1], d[0]]) / max(np.hypot(*d), 1e-9)
+        return normal, float(normal @ a)
+
+    cruces = {}
+    for grupo, llegadas in grupos.items():
+        if len(llegadas) < 2:
+            continue
+        rectas = [recta_final(c, lado) for c, lado in llegadas]
+        matriz = sum(np.outer(n, n) for n, _ in rectas)
+        if abs(np.linalg.det(matriz)) > 1e-3:
+            cruce = np.linalg.solve(matriz, sum(n * c for n, c in rectas))
+        else:
+            cruce = np.mean([rehechas[c][0][lado] for c, lado in llegadas], axis=0)
+        for (c, lado), (normal, valor) in zip(llegadas, rectas):
+            vertices, origenes, _ = rehechas[c]
+            propio = cruce - (normal @ cruce - valor) * normal
+            if np.hypot(*(propio - cruce)) < 0.25:
+                vertices[lado] = cruce  # el mismo punto exacto en todas las cadenas
+            else:
+                # La recta no pasa por el cruce: un tramo corto la une, sin torcerla.
+                vertices[lado] = propio
+                if lado == 0:
+                    vertices.insert(0, cruce)
+                    origenes.insert(0, origenes[0])
+                else:
+                    vertices.append(cruce)
+                    origenes.append(origenes[-1])
+        cruces[grupo] = cruce
+    for pixel in posicion_via:
+        if raiz(pixel) in cruces:
+            posicion_via[pixel] = cruces[raiz(pixel)]
+    # Una vía que salía de un nudo quitado sale ahora del cruce que lo reemplaza.
+    for c in quitadas:
+        camino = rehechas[c][2]
+        grupo = raiz(int(indice[camino[0]]))
+        for y, x in camino:
+            if int(indice[y, x]) in posicion_via and grupo in cruces:
+                posicion_via[int(indice[y, x])] = cruces[grupo]
+
+    # Las ramitas sueltas (una punta libre y menos de RAMITA px) se ven como puntos: fuera.
+    usados = {int(i) for i in extremos_vias}
+
+    def ramita(vertices, camino):
+        largo = sum(np.hypot(*(b - a)) for a, b in zip(vertices, vertices[1:]))
+        puntas = [
+            int(indice[camino[lado]]) for lado in (0, -1)
+            if len(extremos.get(int(indice[camino[lado]]), [])) < 2 and g[camino[lado]] == 1
+        ]
+        return largo < RAMITA and any(punta not in usados for punta in puntas)
+
+    redondear = lambda v: round(float(v), 1)
+    lineas = []
+    for c, (vertices, origenes, camino) in enumerate(rehechas):
+        if c in quitadas or ramita(vertices, camino):
+            continue
         plano = []
-        for k in sorted(set(rdp(puntos, TOLERANCIA_RDP).tolist()) | set(forzados)):
+        for punto, k in zip(vertices, origenes):
             y, x = camino[k]
-            plano += [int(x), int(y), int(round(distancia[indice[y, x]]))]
+            plano += [redondear(punto[0]), redondear(punto[1]), int(round(distancia[indice[y, x]]))]
         lineas.append(plano)
 
-    lista_vias = [
-        [int(xs[a]), int(ys[a]), int(round(distancia[a])), int(xs[b]), int(ys[b]), int(round(distancia[b]))]
-        for a, b, _ in elegidas
-    ]
+    def punta_via(i):
+        punto = posicion_via.get(int(i), np.array([xs[i], ys[i]], dtype=np.float64))
+        return [redondear(punto[0]), redondear(punto[1]), int(round(distancia[i]))]
+
+    lista_vias = [punta_via(a) + punta_via(b) for a, b, _ in elegidas]
+
+    # La escena arma el grafo juntando vértices con coordenadas iguales: todo tiene
+    # que quedar en una sola pieza, o la corriente no llega a alguna parte.
+    claves = {}
+    aristas = []
+    for plano in lineas:
+        ids = [claves.setdefault((plano[i], plano[i + 1]), len(claves)) for i in range(0, len(plano), 3)]
+        aristas += list(zip(ids, ids[1:]))
+    for x1, y1, _, x2, y2, _ in lista_vias:
+        aristas.append((claves.setdefault((x1, y1), len(claves)), claves.setdefault((x2, y2), len(claves))))
+    a, b = np.array(aristas).T
+    piezas, _ = connected_components(sparse.coo_matrix((np.ones(len(a)), (a, b)), shape=(len(claves),) * 2), directed=False)
+    if piezas != 1:
+        raise SystemExit(f'La trama quedó en {piezas} piezas: revisar los cruces y las vías.')
 
     datos = {
         'fuente': f'{FUENTE} del SIGA UNIA NBB (kené shipibo-konibo)',

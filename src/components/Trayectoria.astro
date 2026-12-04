@@ -1,7 +1,8 @@
 ---
 // Trayectoria: una línea que une los cargos, de lo más reciente a lo más antiguo,
-// y la formación al final. En la fase 4 la línea se dibuja con el scroll; aquí ya
-// se ve completa.
+// y la formación al final. La línea se enciende con el scroll, como la corriente
+// de la placa: cada cargo se marca cuando la línea llega a él. Sin JavaScript o
+// con movimiento reducido se ve encendida entera.
 import { FORMACION, TRAYECTORIA } from '../datos/trayectoria';
 
 const periodo = (desde: number, hasta?: number) =>
@@ -15,7 +16,7 @@ const periodo = (desde: number, hasta?: number) =>
       <h2 id="titulo-trayectoria" class="titulo-seccion" tabindex="-1">Trayectoria</h2>
     </div>
 
-    <ol class="cargos">
+    <ol class="cargos" data-cargos>
       {
         TRAYECTORIA.map(({ cargo, lugar, desde, hasta, periodo: tramos, descripcion }) => (
           <li class="cargo">
@@ -39,6 +40,43 @@ const periodo = (desde: number, hasta?: number) =>
     </div>
   </div>
 </section>
+
+<script>
+  import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
+
+  const lista = document.querySelector<HTMLElement>('[data-cargos]');
+  const cargos = lista ? [...lista.querySelectorAll<HTMLElement>(':scope > li')] : [];
+  // Lo más abajo que llegó la línea, en la página: lo encendido queda encendido.
+  let alcance = -Infinity;
+  let pendiente = 0;
+
+  function nodo(cargo: HTMLElement) {
+    const caja = cargo.getBoundingClientRect();
+    return caja.top + scrollY + parseFloat(getComputedStyle(cargo, '::before').top) + 6;
+  }
+
+  function pintar() {
+    pendiente = 0;
+    const completa = !movimientoCompleto();
+    alcance = completa ? Infinity : Math.max(alcance, scrollY + innerHeight * 0.62);
+    const nodos = cargos.map(nodo);
+    cargos.forEach((cargo, i) => {
+      cargo.classList.toggle('alcanzado', alcance >= nodos[i]);
+      if (i + 1 < cargos.length) {
+        const lleno = Math.min(Math.max((alcance - nodos[i]) / (nodos[i + 1] - nodos[i]), 0), 1);
+        cargo.style.setProperty('--lleno', String(lleno));
+      }
+    });
+  }
+
+  const pedir = () => (pendiente ||= requestAnimationFrame(pintar));
+  if (cargos.length) {
+    pintar();
+    addEventListener('scroll', pedir, { passive: true });
+    addEventListener('resize', pedir);
+    alCambiar(pedir);
+  }
+</script>
 
 <style>
   .cargos {
@@ -70,13 +108,26 @@ const periodo = (desde: number, hasta?: number) =>
     background: var(--color-fondo);
   }
 
+  /* La parte encendida de la línea crece con --lleno (de 0 a 1), sobre el trazo apagado. */
   .cargo:not(:last-child)::after {
     content: '';
     position: absolute;
     top: 1.45rem;
     bottom: -2.25rem;
     inset-inline-start: calc(0.375rem - 1px);
-    border-inline-start: 2px solid var(--color-trazo);
+    width: 2px;
+    background:
+      linear-gradient(var(--color-acento-vivo), var(--color-acento-vivo)) 0 0 / 100% calc(var(--lleno, 1) * 100%) no-repeat,
+      var(--color-trazo);
+  }
+
+  /* El nodo se llena cuando la línea llega a él. */
+  .cargo:global(.alcanzado)::before {
+    background: var(--color-acento-vivo);
+  }
+
+  :global(:root[data-movimiento='completo']) .cargo::before {
+    transition: background-color 150ms var(--salida);
   }
 
   .cargo-periodo {

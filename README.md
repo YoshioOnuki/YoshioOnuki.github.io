@@ -43,17 +43,19 @@ src/
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
 ├── scripts/        movimiento.ts: el movimiento reducido del sistema
-├── escena/         la escena 3D de la portada en React, sus datos y sus shaders
+├── escena/         la placa 3D en React, sus datos y sus shaders
 └── estilos/        tokens.css (generado) y base.css
 scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene.py
 public/             favicon, íconos del stack, texturas y datos/trama.json
 ```
 
-El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D. La portada la carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2. Empieza con la densidad de píxeles de la pantalla (hasta 2) y la baja hasta 1 si el equipo no da abasto, sin quitar la escena. Con movimiento reducido en el sistema se muestra quieta, en su cuadro final. Sin WebGL 2, o si algo falla, queda la trama en CSS. La escena dibuja solo cuando algo cambia.
+El sitio no tiene ajustes: siempre es oscuro y siempre muestra la placa 3D (`Placa.astro`), un lienzo fijo detrás de la página de inicio. En la portada muestra el procesador junto al texto; al bajar, la cámara queda cenital y la placa sigue como una franja a la derecha que avanza con la página, con un módulo por sección que arranca cuando llega la corriente. En escritorio las secciones dejan libre esa franja; en el celular la placa acompaña solo a la portada. Se carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2. Empieza con la densidad de píxeles de la pantalla (hasta 2) y la baja hasta 1 si el equipo no da abasto, sin quitarse. Con movimiento reducido en el sistema se ve quieta y encendida. Sin WebGL 2, o si algo falla, queda la trama en CSS. La placa dibuja solo cuando algo cambia.
+
+Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll.
 
 `/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS, con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido y con `?estatico` muestra el cuadro final.
 
-`/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto, une las islas con vías y mide con Dijkstra la distancia de cada vértice al procesador.
+`/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto y rehace cada una con tramos rectos a 0°, 45°, 90° y 135°, con esquinas y cruces exactos, como con la rejilla de un programa de diseño. Después une las islas con vías, comprueba que todo quede en una sola pieza y mide con Dijkstra la distancia de cada vértice al procesador.
 
 ## Flujo de trabajo
 
