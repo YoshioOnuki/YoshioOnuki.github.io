@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.3.0 hace que la placa 3D acompañe toda la página: al bajar se vuelve una franja con un módulo por sección, y el kené tiene trazos rectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.4.0 rediseña la escena: el procesador es un objeto de estudio, de cerámica con pines dorados, que acompaña el scroll. El kené original aparece sin redibujar, con su crédito. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
