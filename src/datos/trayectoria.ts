@@ -1,57 +1,54 @@
-// Trayectoria, de lo más reciente a lo más antiguo. Hasta 2024 sale del sitio
-// anterior (etiqueta v1.0.0); los años de 2024 en adelante salen del perfil y
-// de los commits de cada proyecto. Solo años: así todas las filas tienen la
-// misma precisión.
+// Trayectoria según el CV (actualizado a octubre de 2026), de lo que empezó
+// más tarde a lo que empezó antes. Solo años, para que todas las filas tengan
+// la misma precisión. El trabajo en la UNIA sigue hasta hoy (lo confirmó el
+// usuario el 4 de diciembre de 2026).
 
 export type Cargo = {
   cargo: string;
   lugar: string;
   desde: number;
   hasta?: number; // sin «hasta»: sigue en el cargo
+  periodo?: string; // cuando hubo más de un tramo
   descripcion: string;
 };
 
 export const TRAYECTORIA: Cargo[] = [
   {
-    cargo: 'Desarrollador de software',
-    lugar: 'Universidad Nacional Intercultural de la Amazonía',
+    cargo: 'Gestor y desarrollador de software',
+    lugar: 'Universidad Nacional Intercultural de la Amazonía, Dirección de Servicios Académicos',
     desde: 2025,
     descripcion:
-      'SARA, el ERP universitario, en equipo, y desde 2026 el SIGA UNIA NBB: matrícula, notas, horarios y sílabos en producción.',
+      'Implemento con el equipo de desarrollo el SARA (seguridad, admisión, CEPRE, caja, comedor, apertura académica e intranet) y administro el SIGA NBB: matrícula, docentes, alumnos, reportes para SUNEDU y MINEDU, y soporte a estudiantes y docentes.',
   },
   {
-    cargo: 'Desarrollador web',
-    lugar: 'Escuela de Posgrado, Universidad Nacional de Ucayali',
-    desde: 2024,
-    hasta: 2025,
-    descripcion: 'El Aula Virtual de la Escuela de Posgrado, con Laravel 11, Livewire 3 y Alpine.js.',
-  },
-  {
-    cargo: 'Administrador de sistemas',
-    lugar: 'Universidad Nacional Intercultural de la Amazonía',
+    cargo: 'Administrador y desarrollador de sistemas',
+    lugar: 'Universidad Nacional Intercultural de la Amazonía, Dirección de Servicios Académicos',
     desde: 2023,
     hasta: 2024,
-    descripcion: 'Administración y soporte del sistema de gestión académica, con mejoras en Laravel y su documentación.',
+    descripcion: 'Soporte al SIGA NBB y los reportes que pedía el área, con procedimientos almacenados.',
   },
   {
-    cargo: 'Desarrollador web',
-    lugar: 'Universidad Nacional de Ucayali',
-    desde: 2023,
-    hasta: 2023,
-    descripcion: 'Inscripciones, evaluaciones y matrículas de la Escuela de Posgrado con Laravel y Livewire.',
-  },
-  {
-    cargo: 'Practicante en apoyo informático',
-    lugar: 'Universidad Nacional de Ucayali',
+    cargo: 'Soporte informático',
+    lugar: 'Escuela de Posgrado, Universidad Nacional de Ucayali',
     desde: 2022,
-    hasta: 2023,
-    descripcion: 'El portal web en Joomla, el aula virtual de posgrado, manuales de usuario y la digitalización de datos de estudiantes.',
+    hasta: 2024,
+    periodo: '2022–2023 y 2024',
+    descripcion:
+      'El sistema de inscripción de postulantes, en equipo, que reemplazó el registro manual, y el aula virtual de posgrado. Soporte técnico a los usuarios de la Escuela.',
   },
   {
-    cargo: 'Soporte técnico',
+    cargo: 'Analista y desarrollador web',
     lugar: 'JN Ingeniería S.C.R.L.',
     desde: 2021,
-    hasta: 2024,
-    descripcion: 'Soporte técnico, mantenimiento de sistemas y la página web de la empresa con Laravel y MySQL.',
+    hasta: 2026,
+    descripcion:
+      'Los servidores VPS de la empresa y su ERP: facturación electrónica con SUNAT, inventarios por obra, seguimiento de proyectos y clientes validados con RENIEC y SUNAT.',
   },
 ];
+
+export const FORMACION = {
+  titulo: 'Bachiller en Ingeniería de Sistemas',
+  lugar: 'Universidad Nacional de Ucayali',
+  desde: 2019,
+  hasta: 2024,
+};

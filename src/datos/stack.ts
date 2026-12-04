@@ -40,4 +40,5 @@ export const GRUPOS = [
   },
 ] as const;
 
-export const TAMBIEN = 'También he trabajado con Java, Spring Boot, Python, C++, SQL Server y WordPress.';
+export const TAMBIEN =
+  'También he trabajado con Java, C++, Spring Boot, Python, SQL Server, Oracle, WordPress y Selenium, y con Scrum (Scrum Fundamentals Certified).';
