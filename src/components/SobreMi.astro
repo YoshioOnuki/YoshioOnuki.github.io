@@ -121,7 +121,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
 
 <script>
   import { SECCIONES } from '../datos/secciones';
-  import { cambiarEscena, cambiarMovimiento, movimientoCompleto } from '../scripts/preferencias';
+  import { movimientoCompleto } from '../scripts/movimiento';
 
   const terminal = document.querySelector<HTMLElement>('[data-terminal]')!;
   const tecleo = terminal.querySelector<HTMLElement>('[data-tecleo]')!;
@@ -167,8 +167,6 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
   const AYUDA = [
     ...SECCIONES.map(({ comando, nombre }) => `${comando.padEnd(22)}${nombre}`),
     `${'route:list'.padEnd(22)}Rutas del sitio`,
-    `${'movimiento reducido'.padEnd(22)}Menos animaciones`,
-    `${'escena desactivada'.padEnd(22)}Apaga la escena 3D`,
     `${'limpiar'.padEnd(22)}Borra lo escrito`,
   ];
 
@@ -199,7 +197,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
   function ejecutar(escrito: string) {
     const comando = escrito.trim().replace(/\s+/g, ' ').toLowerCase();
     if (!comando) return;
-    const [nombre, opcion] = comando.replace(/^php artisan /, '').split(' ');
+    const [nombre] = comando.replace(/^php artisan /, '').split(' ');
 
     if (nombre === 'limpiar' || nombre === 'clear') {
       registro.replaceChildren();
@@ -211,21 +209,6 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
     }
     if (nombre === 'route:list') {
       anotar(comando, ['/'.padEnd(22) + 'Portada', ...SECCIONES.map(({ id, nombre: n }) => `/#${id}`.padEnd(22) + n)]);
-      return;
-    }
-    if (nombre === 'movimiento') {
-      if (opcion === 'reducido' || opcion === 'completo' || opcion === 'sistema') {
-        cambiarMovimiento(opcion);
-        anotar(comando, [`Movimiento: ${opcion}.`]);
-      } else anotar(comando, ['Opciones: movimiento reducido, movimiento completo o movimiento sistema.']);
-      return;
-    }
-    if (nombre === 'escena') {
-      if (opcion === 'activada' || opcion === 'desactivada' || opcion === 'sistema') {
-        cambiarEscena(opcion);
-        // Con los mismos nombres que en Ajustes.
-        anotar(comando, [`Escena 3D: ${opcion === 'sistema' ? 'según el equipo' : opcion}.`]);
-      } else anotar(comando, ['Opciones: escena activada, escena desactivada o escena sistema.']);
       return;
     }
     const seccion = SECCIONES.find((s) => s.comando === nombre);

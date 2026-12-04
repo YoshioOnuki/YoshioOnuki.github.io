@@ -44,19 +44,10 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
     <script is:inline>
-      // Antes de pintar: el movimiento guardado o, si no hay, el del sistema.
-      (() => {
-        let movimiento = null;
-        try {
-          movimiento = localStorage.getItem('movimiento');
-        } catch {}
-        document.documentElement.dataset.movimiento =
-          movimiento === 'reducido' || movimiento === 'completo'
-            ? movimiento
-            : matchMedia('(prefers-reduced-motion: reduce)').matches
-              ? 'reducido'
-              : 'completo';
-      })();
+      // Antes de pintar: el movimiento del sistema (el sitio no tiene ajustes propios).
+      document.documentElement.dataset.movimiento = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'reducido'
+        : 'completo';
     </script>
     <slot name="head" />
   </head>

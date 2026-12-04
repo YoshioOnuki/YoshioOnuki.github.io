@@ -1,7 +1,7 @@
 ---
 // Portada: nombre, rol y las dos acciones. Detrás va la escena 3D (la trama
-// kené como circuito y el procesador), que se carga después del texto y solo si
-// el equipo puede. Sin escena queda la trama en CSS, que se apaga hacia el texto.
+// kené como circuito y el procesador), que se carga después del texto en todo
+// equipo con WebGL 2. Sin ella queda la trama en CSS, que se apaga hacia el texto.
 // En escritorio el texto va a la izquierda y la escena a la derecha; en el
 // celular y la tableta, la escena arriba y el texto abajo, en la primera pantalla.
 ---
@@ -22,7 +22,7 @@
 </section>
 
 <script>
-  import { alCambiar, escenaElegida, movimientoCompleto } from '../scripts/preferencias';
+  import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
 
   const portada = document.querySelector<HTMLElement>('[data-portada]')!;
   const contenedor = portada.querySelector<HTMLElement>('[data-escena]')!;
@@ -31,6 +31,7 @@
   type Modulo = typeof import('../escena/montar');
   let modulo: Modulo | null = null;
   let fallo = false;
+  let conWebgl2: boolean | null = null;
 
   function webgl2() {
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -38,19 +39,12 @@
     return Boolean(gl);
   }
 
-  // La escena se gana: con la elección «sistema» no carga con movimiento
-  // reducido, ahorro de datos ni en equipos modestos. «Activada» la fuerza
-  // (quieta si el movimiento es reducido) y «desactivada» la quita.
+  // La escena va siempre, en todo equipo con WebGL 2: la calidad se adapta
+  // sola. Con movimiento reducido en el sistema se muestra quieta, en su cuadro
+  // final. Sin WebGL 2, o si algo falla, queda la trama en CSS.
   function puede() {
-    const eleccion = escenaElegida();
-    if (eleccion === 'desactivada' || fallo || !webgl2()) return false;
-    if (eleccion === 'activada') return true;
-    const navegador = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-    if (navegador.connection?.saveData) return false;
-    if (!movimientoCompleto()) return false;
-    if ((navigator.hardwareConcurrency || 8) < 4) return false;
-    if ((navegador.deviceMemory || 8) < 4) return false;
-    return true;
+    conWebgl2 ??= webgl2();
+    return conWebgl2 && !fallo;
   }
 
   async function aplicar() {
@@ -140,8 +134,9 @@
     opacity: 0;
   }
 
-  :root[data-movimiento='completo'] .portada-escena,
-  :root[data-movimiento='completo'] .portada::before {
+  /* Un fundido de opacidad: no desplaza nada, así que va también con movimiento reducido. */
+  .portada-escena,
+  .portada::before {
     transition: opacity 300ms var(--salida);
   }
 

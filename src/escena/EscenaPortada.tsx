@@ -383,10 +383,12 @@ function Inclinable({ grupo, children }: { grupo: RefObject<Group | null>; child
 
 export default function EscenaPortada({ estatico, texto, alListo, alFallar, diagnostico = false, continuo = false }: OpcionesEscena) {
   const [segmentos, setSegmentos] = useState<Segmentos | null>(null);
-  const tactil = useMemo(() => !matchMedia('(hover: hover) and (pointer: fine)').matches, []);
-  const maximo = tactil ? 1.5 : 2;
-  const [densidad, setDensidad] = useState(tactil ? 1.25 : 1.5);
-  const dpr = Math.min(densidad, window.devicePixelRatio || 1);
+  // La mejor calidad desde el inicio: la densidad de píxeles de la pantalla, hasta 2.
+  // Si el equipo no da abasto, baja de a medio punto hasta 1, sin quitar la escena.
+  const maximo = useMemo(() => Math.min(window.devicePixelRatio || 1, 2), []);
+  const minimo = Math.min(1, maximo);
+  const [densidad, setDensidad] = useState(maximo);
+  const dpr = densidad;
   const estado = useRef<Estado>({ progreso: 0, encendido: 0, puntero: new Vector2(999, 999), luz: 0 });
   const grupo = useRef<Group>(null);
   const mascara = useMemo(() => new Vector4(-2, -1, -2, -1), []);
@@ -418,8 +420,8 @@ export default function EscenaPortada({ estatico, texto, alListo, alFallar, diag
         <PerformanceMonitor
           flipflops={3}
           onIncline={() => setDensidad(maximo)}
-          onDecline={() => setDensidad(1)}
-          onFallback={() => alFallar?.()}
+          onDecline={() => setDensidad((d) => Math.max(minimo, d - 0.5))}
+          onFallback={() => setDensidad(minimo)}
         />
         <Encuadre texto={texto} mascara={mascara} />
         <Entorno />
