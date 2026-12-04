@@ -1,0 +1,61 @@
+---
+// Pie: las secciones (en el celular solo están aquí), la versión y los créditos.
+import { NAVEGACION } from '../datos/secciones';
+import paquete from '../../package.json';
+---
+
+<footer class="pie">
+  <div class="contenedor pie-fila">
+    <nav aria-label="Secciones del pie">
+      <ul>
+        {
+          NAVEGACION.map(({ id, nombre }) => (
+            <li>
+              <a href={`/#${id}`}>{nombre}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="texto-tenue">Kené: arte del pueblo shipibo-konibo, tomado de la trama del SIGA UNIA NBB.</p>
+    <p class="texto-tenue">
+      <a href="https://github.com/YoshioOnuki/YoshioOnuki.github.io">Versión {paquete.version}</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    border-block-start: 1px solid var(--color-borde);
+    padding-block: 2.5rem 3rem;
+    font-size: 0.9375rem;
+  }
+
+  .pie-fila {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .pie ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pie nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-texto);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .pie nav a:hover {
+      color: var(--color-acento);
+    }
+  }
+</style>
