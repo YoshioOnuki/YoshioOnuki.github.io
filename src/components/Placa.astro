@@ -1,21 +1,20 @@
 ---
-// La placa: el lienzo 3D fijo detrás de toda la página de inicio. En la portada
-// muestra el procesador junto al texto; al bajar, la cámara queda cenital y la
-// placa sigue como una franja a la derecha que avanza con la página, con un
-// módulo por sección que arranca cuando llega la corriente. En escritorio las
-// secciones dejan libre esa franja. Se carga después del texto, en todo equipo
-// con WebGL 2; sin él (o si falla) queda la trama en CSS.
+// La escena: el lienzo 3D fijo detrás de toda la página de inicio. En la
+// portada el procesador está junto al texto; al bajar viaja a la columna de la
+// derecha y gira con el scroll. En escritorio las secciones dejan libre esa
+// columna. Se carga después del texto, en todo equipo con WebGL 2; sin él (o si
+// falla) la portada muestra un póster quieto de la misma escena.
 ---
 
 <div class="placa" data-placa aria-hidden="true"></div>
 
 <script>
-  import type { Recorrido } from '../escena/EscenaPortada';
   import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
 
   const raiz = document.documentElement;
   const placa = document.querySelector<HTMLElement>('[data-placa]')!;
   const texto = document.querySelector<HTMLElement>('[data-portada-texto]');
+  const contenido = document.querySelector<HTMLElement>('main > .seccion > .contenedor');
 
   type Modulo = typeof import('../escena/montar');
   let modulo: Modulo | null = null;
@@ -28,32 +27,21 @@
     return Boolean(gl);
   }
 
-  // Cada sección aporta un módulo con el nombre de su comando (php artisan …).
-  function recorrido(): Recorrido | null {
-    const secciones = [...document.querySelectorAll<HTMLElement>('main > .seccion')];
-    if (!secciones.length) return null;
-    const modulos = secciones.map((seccion) => ({
-      elemento: seccion.querySelector<HTMLElement>('.seccion-cabeza') ?? seccion,
-      etiqueta: (seccion.querySelector('.etiqueta-seccion')?.textContent ?? seccion.id).trim().split(/\s+/).pop() ?? seccion.id,
-    }));
-    const contenido = secciones[0].querySelector<HTMLElement>(':scope > .contenedor') ?? secciones[0];
-    return { modulos, fin: secciones[secciones.length - 1], contenido };
-  }
-
-  // La placa va siempre que el navegador tenga WebGL 2: la calidad se adapta
-  // sola. Con movimiento reducido en el sistema se ve quieta y encendida.
+  // La escena va siempre que el navegador tenga WebGL 2: la calidad se adapta
+  // sola. Con movimiento reducido en el sistema se ve quieta.
   async function aplicar() {
     conWebgl2 ??= webgl2();
     if (!conWebgl2 || fallo) {
       modulo?.desmontar();
       raiz.classList.remove('con-escena');
+      raiz.classList.add('sin-escena');
       return;
     }
     modulo ??= await import('../escena/montar');
     modulo.montar(placa, {
       estatico: !movimientoCompleto(),
       texto,
-      recorrido: recorrido(),
+      contenido,
       alListo: () => raiz.classList.add('con-escena'),
       alFallar: () => {
         fallo = true;
@@ -83,36 +71,14 @@
     opacity: 1;
   }
 
-  /* En escritorio, cada sección deja libre la franja de la derecha para la placa. */
+  /* En escritorio, cada sección deja libre la columna de la derecha para el procesador. */
   :global(:root) {
-    --franja: clamp(16rem, 32vw, 34rem);
+    --franja: clamp(15rem, 28vw, 30rem);
   }
 
   @media (min-width: 64rem) {
     :global(main > .seccion > .contenedor) {
       padding-inline-end: calc(var(--franja) + 2rem - max(0px, (100% - var(--ancho-contenido)) / 2));
-    }
-
-    /* Sin la placa 3D, la franja muestra la trama en CSS. */
-    :global(main > .seccion) {
-      position: relative;
-    }
-
-    :global(main > .seccion)::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset-block: 0;
-      inset-inline-end: 0;
-      width: var(--franja);
-      background: url('/texturas/kene-trama-oscuro.png') 0 0 / 200px auto repeat;
-      opacity: 0.34;
-      mask-image: linear-gradient(to right, transparent, #000 45%);
-      transition: opacity 300ms var(--salida);
-    }
-
-    :global(:root.con-escena main > .seccion)::before {
-      opacity: 0;
     }
   }
 </style>

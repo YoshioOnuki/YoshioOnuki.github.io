@@ -26,7 +26,6 @@ Requiere Node 22.23.4 o más reciente (ver `.nvmrc`).
 | `npm run peso` | Compara el JS de cada página con el presupuesto (después de `build`) |
 | `npm run accesibilidad` | Pasa axe por cada página a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
 | `npm run tokens -- <ruta>` | Regenera los colores desde el tema oscuro de `scripts/svg/tema.mjs` del perfil |
-| `python3 scripts/kene.py <ruta> public/datos/trama.json` | Regenera el grafo de la trama desde `public/media/kene` del SIGA (pide numpy, scipy, scikit-image y Pillow) |
 
 La terminal muestra la actividad de GitHub, que se lee al compilar. En local hace falta un token; sin él, esas filas no aparecen:
 
@@ -43,19 +42,17 @@ src/
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
 ├── scripts/        movimiento.ts: el movimiento reducido del sistema
-├── escena/         la placa 3D en React, sus datos y sus shaders
+├── escena/         la escena 3D en React (el procesador en su estudio)
 └── estilos/        tokens.css (generado) y base.css
-scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene.py
-public/             favicon, íconos del stack, texturas y datos/trama.json
+scripts/            tokens.mjs, peso.mjs y accesibilidad.mjs
+public/             favicon, íconos del stack, el kené original y el póster de la escena
 ```
 
-El sitio no tiene ajustes: siempre es oscuro y siempre muestra la placa 3D (`Placa.astro`), un lienzo fijo detrás de la página de inicio. En la portada muestra el procesador junto al texto; al bajar, la cámara queda cenital y la placa sigue como una franja a la derecha que avanza con la página, con un módulo por sección que arranca cuando llega la corriente. En escritorio las secciones dejan libre esa franja; en el celular la placa acompaña solo a la portada. Se carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2. Empieza con la densidad de píxeles de la pantalla (hasta 2) y la baja hasta 1 si el equipo no da abasto, sin quitarse. Con movimiento reducido en el sistema se ve quieta y encendida. Sin WebGL 2, o si algo falla, queda la trama en CSS. La placa dibuja solo cuando algo cambia.
+El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D (`Placa.astro` y `src/escena/Estudio.tsx`), un lienzo fijo detrás de la página de inicio. El procesador es el protagonista: cerámica oscura, pines dorados y la sigla `</>` encendida, flotando sobre un piso negro que lo refleja, con luz de estudio. En la portada está junto al texto; al bajar viaja a la columna de la derecha y gira con el scroll. En escritorio las secciones dejan libre esa columna; en el celular el procesador acompaña solo a la portada. Se carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2, con la densidad de píxeles de la pantalla (hasta 2), y la baja hasta 1 si el equipo no da abasto. Con movimiento reducido en el sistema queda quieto y se va con la portada. Sin WebGL 2, o si algo falla, la portada muestra un póster de la escena.
 
 Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll.
 
-`/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS, con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido y con `?estatico` muestra el cuadro final.
-
-`/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto y rehace cada una con tramos rectos a 0°, 45°, 90° y 135°, con esquinas y cruces exactos, como con la rejilla de un programa de diseño. Después une las islas con vías, comprueba que todo quede en una sola pieza y mide con Dijkstra la distancia de cada vértice al procesador.
+`/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?estatico`, la escena quieta.
 
 ## Flujo de trabajo
 
@@ -65,4 +62,4 @@ GitFlow: `main` es lo publicado y solo recibe `release/*` y `hotfix/*`, cada una
 
 ## Créditos
 
-El kené es arte del pueblo shipibo-konibo; la trama viene del SIGA UNIA NBB. Los íconos del stack son de [skillicons.dev](https://skillicons.dev) (MIT); ver `public/iconos/LICENCIA.md`.
+El kené es arte del pueblo shipibo-konibo; la imagen original viene del SIGA UNIA NBB y se muestra sin redibujar, en Sobre mí y como una tela tenue bajo el procesador. Los íconos del stack son de [skillicons.dev](https://skillicons.dev) (MIT); ver `public/iconos/LICENCIA.md`.
