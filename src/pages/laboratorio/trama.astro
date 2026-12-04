@@ -154,14 +154,14 @@ import Base from '../../layouts/Base.astro';
     let origen: [number, number] = trama.origen;
     let inicio = 0;
 
+    // El sitio es solo oscuro: placa en la superficie y la trama encendida en azul vivo.
     const colores = () => {
       const css = getComputedStyle(document.documentElement);
-      const oscuro = document.documentElement.dataset.tema === 'oscuro';
       return {
-        fondo: css.getPropertyValue(oscuro ? '--color-superficie' : '--color-fondo').trim(),
+        fondo: css.getPropertyValue('--color-superficie').trim(),
         apagado: css.getPropertyValue('--color-borde').trim(),
-        encendido: css.getPropertyValue(oscuro ? '--color-acento-vivo' : '--color-acento').trim(),
-        frente: css.getPropertyValue('--color-acento-vivo').trim(),
+        encendido: css.getPropertyValue('--color-acento-vivo').trim(),
+        frente: css.getPropertyValue('--color-acento').trim(),
       };
     };
 
