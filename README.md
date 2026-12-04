@@ -42,14 +42,16 @@ src/
 ├── layouts/        Base.astro: <head>, movimiento sin parpadeo, cabecera y pie
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
-├── scripts/        preferencias.ts: el ajuste de movimiento
-├── escena/         la isla 3D en React y sus shaders
+├── scripts/        preferencias.ts: los ajustes de movimiento y de escena 3D
+├── escena/         la escena 3D de la portada en React, sus datos y sus shaders
 └── estilos/        tokens.css (generado) y base.css
 scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene.py
 public/             favicon, íconos del stack, texturas y datos/trama.json
 ```
 
-`/laboratorio/escena/` es la prueba técnica de la escena 3D: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido.
+La portada carga la escena 3D después del texto, cuando el navegador está libre, y solo si el equipo puede: WebGL 2, movimiento completo, sin ahorro de datos y con al menos 4 núcleos y 4 GB de memoria. El ajuste «Escena 3D» la fuerza o la quita, y el comando `escena` de la terminal también. Sin escena queda la trama en CSS. La escena dibuja solo cuando algo cambia y baja la densidad de píxeles si el equipo no da abasto.
+
+`/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS, con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido y con `?estatico` muestra el cuadro final.
 
 `/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto, une las islas con vías y mide con Dijkstra la distancia de cada vértice al procesador.
 
