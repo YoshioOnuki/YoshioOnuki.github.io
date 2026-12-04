@@ -1,13 +1,12 @@
 ---
-// Portada: nombre, rol y las dos acciones. Detrás va la escena 3D (la trama
-// kené como circuito y el procesador), que se carga después del texto en todo
-// equipo con WebGL 2. Sin ella queda la trama en CSS, que se apaga hacia el texto.
-// En escritorio el texto va a la izquierda y la escena a la derecha; en el
-// celular y la tableta, la escena arriba y el texto abajo, en la primera pantalla.
+// Portada: nombre, rol y las dos acciones. Detrás se ve la placa (Placa.astro,
+// el lienzo 3D fijo de la página), acomodada al espacio que deja este texto:
+// en escritorio el texto va a la izquierda y el procesador a la derecha; en el
+// celular y la tableta, el procesador arriba y el texto abajo, en la primera
+// pantalla. Hasta que la placa está lista (o sin WebGL 2) se ve la trama en CSS.
 ---
 
 <section class="portada" aria-labelledby="nombre" data-portada>
-  <div class="portada-escena" data-escena aria-hidden="true"></div>
   <div class="contenedor portada-contenido" data-portada-texto>
     <p class="saludo mono">Hola, soy</p>
     <h1 id="nombre" class="nombre">Yoshio Onuki Navas</h1>
@@ -20,57 +19,6 @@
     </div>
   </div>
 </section>
-
-<script>
-  import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
-
-  const portada = document.querySelector<HTMLElement>('[data-portada]')!;
-  const contenedor = portada.querySelector<HTMLElement>('[data-escena]')!;
-  const texto = portada.querySelector<HTMLElement>('[data-portada-texto]');
-
-  type Modulo = typeof import('../escena/montar');
-  let modulo: Modulo | null = null;
-  let fallo = false;
-  let conWebgl2: boolean | null = null;
-
-  function webgl2() {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(gl);
-  }
-
-  // La escena va siempre, en todo equipo con WebGL 2: la calidad se adapta
-  // sola. Con movimiento reducido en el sistema se muestra quieta, en su cuadro
-  // final. Sin WebGL 2, o si algo falla, queda la trama en CSS.
-  function puede() {
-    conWebgl2 ??= webgl2();
-    return conWebgl2 && !fallo;
-  }
-
-  async function aplicar() {
-    if (!puede()) {
-      modulo?.desmontar();
-      portada.classList.remove('con-escena');
-      return;
-    }
-    modulo ??= await import('../escena/montar');
-    modulo.montar(contenedor, {
-      estatico: !movimientoCompleto(),
-      texto,
-      alListo: () => portada.classList.add('con-escena'),
-      alFallar: () => {
-        fallo = true;
-        aplicar();
-      },
-    });
-  }
-
-  // Después de la primera pintura, cuando el navegador está libre.
-  const arrancar = () => void aplicar();
-  if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 2500 });
-  else setTimeout(arrancar, 400);
-  alCambiar(() => void aplicar());
-</script>
 
 <style>
   /* Celular y tableta: la escena ocupa el espacio que el texto deja arriba
@@ -106,36 +54,18 @@
     mask-image: linear-gradient(to bottom, #000 40%, transparent);
   }
 
-  /* La escena va en el mismo lugar y aparece con un fundido. */
-  .portada-escena {
-    grid-row: 1 / 2;
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    opacity: 0;
-  }
-
   @media (min-width: 64rem) {
     .portada::before {
       grid-row: auto;
       mask-image: linear-gradient(to left, #000 10%, transparent 55%);
     }
-
-    .portada-escena {
-      grid-row: auto;
-    }
   }
 
-  .portada:global(.con-escena) .portada-escena {
-    opacity: 1;
-  }
-
-  .portada:global(.con-escena)::before {
+  /* Cuando la placa 3D está lista, la trama en CSS se va con un fundido. */
+  :global(:root.con-escena) .portada::before {
     opacity: 0;
   }
 
-  /* Un fundido de opacidad: no desplaza nada, así que va también con movimiento reducido. */
-  .portada-escena,
   .portada::before {
     transition: opacity 300ms var(--salida);
   }
