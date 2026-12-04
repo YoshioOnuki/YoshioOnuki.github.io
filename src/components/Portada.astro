@@ -1,0 +1,97 @@
+---
+// Portada: nombre, rol y las dos acciones. La trama kené va detrás y se apaga
+// hacia el texto, como en la portada del perfil; en la fase 3 la reemplaza la
+// escena 3D, y esta trama queda como su versión sin 3D.
+---
+
+<section class="portada" aria-labelledby="nombre">
+  <div class="contenedor portada-contenido">
+    <p class="saludo mono">Hola, soy</p>
+    <h1 id="nombre" class="nombre">Yoshio Onuki Navas</h1>
+    <p class="rol">Desarrollador de software</p>
+    <p class="texto-tenue">Laravel, Livewire y bases de datos relacionales</p>
+    <p class="texto-tenue">Universidad Nacional Intercultural de la Amazonía, Pucallpa (Perú)</p>
+    <div class="acciones">
+      <a class="boton boton-principal" href="#proyectos">Ver proyectos</a>
+      <a class="boton boton-secundario" href="#contacto">Escribirme</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .portada {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    padding-block: 0 4rem;
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .portada {
+      min-height: calc(100svh - var(--alto-cabecera));
+      padding-block: 5rem;
+    }
+  }
+
+  /* La trama: a la derecha en escritorio, arriba en el celular; nunca bajo el texto. */
+  .portada::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url('/texturas/kene-trama.png') 0 0 / 200px auto repeat;
+    opacity: 0.3;
+    mask-image: linear-gradient(to bottom, #000 0, transparent 12rem);
+  }
+
+  :root[data-tema='oscuro'] .portada::before {
+    background-image: url('/texturas/kene-trama-oscuro.png');
+    opacity: 0.34;
+  }
+
+  @media (min-width: 48rem) {
+    .portada::before {
+      mask-image: linear-gradient(to left, #000 10%, transparent 55%);
+    }
+  }
+
+  .portada-contenido {
+    display: grid;
+    gap: 0.75rem;
+    padding-block-start: 11rem;
+  }
+
+  @media (min-width: 48rem) {
+    .portada-contenido {
+      padding-block-start: 0;
+    }
+  }
+
+  .saludo {
+    color: var(--color-texto-tenue);
+    font-size: 0.9375rem;
+  }
+
+  .nombre {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .rol {
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+  }
+</style>

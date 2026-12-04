@@ -61,7 +61,8 @@ function leerColores(): Colores {
 
 function leerPreferencias(): Preferencias {
   const parametros = new URLSearchParams(window.location.search);
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // El ajuste de Movimiento del sitio, o la preferencia del sistema si no se eligió.
+  const reducido = document.documentElement.dataset.movimiento === 'reducido';
   const punteroFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
   return {
     reducido,

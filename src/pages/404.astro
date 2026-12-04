@@ -1,0 +1,72 @@
+---
+// 404: la ruta no existe, y `php artisan route:list` muestra las que sí.
+import Base from '../layouts/Base.astro';
+import { SECCIONES } from '../datos/secciones';
+
+const RUTAS = [{ ruta: '/', nombre: 'Portada' }, ...SECCIONES.map(({ id, nombre }) => ({ ruta: `/#${id}`, nombre }))];
+---
+
+<Base titulo="Página no encontrada - Yoshio Onuki Navas" indexar={false}>
+  <section class="contenedor no-encontrada" aria-labelledby="titulo-404">
+    <p class="etiqueta-seccion">Error 404</p>
+    <h1 id="titulo-404" class="titulo-seccion">Esta página no existe.</h1>
+    <p class="intro-seccion">Puede que el enlace esté mal escrito o que la página ya no esté. Estas son las rutas del sitio:</p>
+
+    <div class="rutas mono">
+      <p class="rutas-comando"><span class="prompt" aria-hidden="true">$</span> php artisan route:list</p>
+      <ul>
+        {
+          RUTAS.map(({ ruta, nombre }) => (
+            <li>
+              <a href={ruta}>{ruta}</a>
+              <span class="texto-tenue">{nombre}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .no-encontrada {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(5rem, 12vw, 9rem);
+  }
+
+  .rutas {
+    max-width: 36rem;
+    margin-block-start: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-superficie);
+    font-size: 0.9375rem;
+  }
+
+  .prompt {
+    color: var(--color-acento-vivo);
+  }
+
+  .rutas ul {
+    display: grid;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rutas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .rutas a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 10rem;
+    min-height: 2.75rem;
+  }
+</style>

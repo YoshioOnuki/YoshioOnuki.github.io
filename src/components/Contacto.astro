@@ -1,0 +1,146 @@
+---
+// Contacto: el correo con su botón de copiar, y LinkedIn y GitHub.
+import { CORREO, REDES } from '../datos/proyectos';
+---
+
+<section id="contacto" class="seccion" aria-labelledby="titulo-contacto">
+  <div class="contenedor">
+    <div class="seccion-cabeza">
+      <p class="etiqueta-seccion" aria-hidden="true">php artisan contacto</p>
+      <h2 id="titulo-contacto" class="titulo-seccion" tabindex="-1">Contacto</h2>
+      <p class="intro-seccion">Para un proyecto o una propuesta de trabajo, el correo es la vía más rápida.</p>
+    </div>
+
+    <p class="correo">{CORREO}</p>
+
+    <div class="acciones">
+      <a class="boton boton-principal" href={`mailto:${CORREO}`}>Escribir un correo</a>
+      <button class="boton boton-secundario copiar" type="button" data-copiar={CORREO}>
+        <span class="copiar-iconos" aria-hidden="true">
+          <svg class="icono-copiar" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3" />
+          </svg>
+          <svg class="icono-copiado" viewBox="0 0 24 24">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+        <span data-copiar-texto>Copiar correo</span>
+      </button>
+    </div>
+    <p class="visualmente-oculto" role="status" data-copiar-estado></p>
+
+    <ul class="redes">
+      {
+        REDES.map(({ etiqueta, valor, enlace }) => (
+          <li>
+            <span class="texto-tenue">{etiqueta}</span>
+            <a href={enlace}>{valor}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('[data-copiar]')!;
+  const texto = boton.querySelector<HTMLElement>('[data-copiar-texto]')!;
+  const estado = document.querySelector<HTMLElement>('[data-copiar-estado]')!;
+  let espera: number | undefined;
+
+  boton.addEventListener('click', async () => {
+    const correo = boton.dataset.copiar ?? '';
+    try {
+      await navigator.clipboard.writeText(correo);
+      boton.dataset.copiado = '';
+      texto.textContent = 'Correo copiado';
+      estado.textContent = 'Correo copiado.';
+      clearTimeout(espera);
+      espera = window.setTimeout(() => {
+        delete boton.dataset.copiado;
+        texto.textContent = 'Copiar correo';
+        estado.textContent = '';
+      }, 2000);
+    } catch {
+      estado.textContent = `No se pudo copiar. El correo es ${correo}.`;
+    }
+  });
+</script>
+
+<style>
+  .correo {
+    margin-block-end: 1.5rem;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .copiar-iconos {
+    display: grid;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .copiar-iconos svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icono-copiado,
+  .copiar[data-copiado] .icono-copiar {
+    opacity: 0;
+    scale: 0.25;
+    filter: blur(4px);
+  }
+
+  .copiar[data-copiado] .icono-copiado {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+
+  :root[data-movimiento='completo'] .copiar-iconos svg {
+    transition-property: opacity, scale, filter;
+    transition-duration: 300ms;
+    transition-timing-function: var(--icono);
+  }
+
+  .redes {
+    display: grid;
+    gap: 0.5rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .redes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .redes span {
+    min-width: 5.5rem;
+  }
+
+  .redes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>
