@@ -10,12 +10,11 @@ import Base from '../../layouts/Base.astro';
   <h1 class="visualmente-oculto">Escena 3D de la portada</h1>
   <div class="escena" data-escena aria-hidden="true"></div>
   <div class="nota">
-    <p>La escena de la portada: la trama kené como circuito y el procesador, con calidad adaptable.</p>
+    <p>La escena del sitio: el procesador en su estudio, con calidad adaptable.</p>
     <p class="texto-tenue">
       Con <code>?diagnostico</code> se ven los FPS, las llamadas de dibujo y la densidad de píxeles. Con
       <code>?diagnostico&amp;continuo</code> la escena dibuja sin parar, para medir el rendimiento sostenido.
     </p>
-    <p class="texto-tenue">Kené: arte del pueblo shipibo-konibo, tomado de la trama del SIGA UNIA NBB.</p>
   </div>
 </Base>
 
@@ -31,7 +30,7 @@ import Base from '../../layouts/Base.astro';
     desmontar();
     const aviso = document.createElement('p');
     aviso.className = 'sin-webgl';
-    aviso.textContent = 'Este navegador no pudo mostrar la escena 3D. En la portada se ve la trama sin animación.';
+    aviso.textContent = 'Este navegador no pudo mostrar la escena 3D. En la portada se ve un póster quieto de ella.';
     contenedor.removeAttribute('aria-hidden');
     contenedor.replaceChildren(aviso);
   }
