@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.1.0 publica el sitio completo en HTML, solo en modo oscuro; la escena 3D llega en las siguientes versiones. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.2.0 suma la escena 3D a la portada: la trama kené como circuito, encendida por el procesador. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
@@ -42,14 +42,16 @@ src/
 ├── layouts/        Base.astro: <head>, movimiento sin parpadeo, cabecera y pie
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
-├── scripts/        preferencias.ts: el ajuste de movimiento
-├── escena/         la isla 3D en React y sus shaders
+├── scripts/        movimiento.ts: el movimiento reducido del sistema
+├── escena/         la escena 3D de la portada en React, sus datos y sus shaders
 └── estilos/        tokens.css (generado) y base.css
 scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene.py
 public/             favicon, íconos del stack, texturas y datos/trama.json
 ```
 
-`/laboratorio/escena/` es la prueba técnica de la escena 3D: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido.
+El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D. La portada la carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2. Empieza con la densidad de píxeles de la pantalla (hasta 2) y la baja hasta 1 si el equipo no da abasto, sin quitar la escena. Con movimiento reducido en el sistema se muestra quieta, en su cuadro final. Sin WebGL 2, o si algo falla, queda la trama en CSS. La escena dibuja solo cuando algo cambia.
+
+`/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS, con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido y con `?estatico` muestra el cuadro final.
 
 `/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto, une las islas con vías y mide con Dijkstra la distancia de cada vértice al procesador.
 
