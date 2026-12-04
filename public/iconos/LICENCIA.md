@@ -1,6 +1,6 @@
 # Licencia de los íconos
 
-Los íconos de `claro/` y `oscuro/` vienen de [skillicons.dev](https://skillicons.dev) ([tandpfun/skill-icons](https://github.com/tandpfun/skill-icons)), con licencia MIT, igual que en el perfil de GitHub:
+Los íconos de `oscuro/` vienen de [skillicons.dev](https://skillicons.dev) ([tandpfun/skill-icons](https://github.com/tandpfun/skill-icons)), con licencia MIT, igual que en el perfil de GitHub:
 
 > MIT License
 >
