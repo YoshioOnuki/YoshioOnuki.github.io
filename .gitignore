@@ -1,0 +1,8 @@
+# Dependencias y compilación
+node_modules/
+dist/
+.astro/
+
+# Entorno local
+.env*
+.DS_Store

@@ -1,0 +1,33 @@
+---
+// Portada del sitio: todas las secciones en HTML. La escena 3D llega en la fase 3.
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import SobreMi from '../components/SobreMi.astro';
+import Proyectos from '../components/Proyectos.astro';
+import Stack from '../components/Stack.astro';
+import Trayectoria from '../components/Trayectoria.astro';
+import Contacto from '../components/Contacto.astro';
+import { CORREO, REDES } from '../datos/proyectos';
+
+const persona = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Yoshio Onuki Navas',
+  jobTitle: 'Desarrollador de software',
+  worksFor: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional Intercultural de la Amazonía' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Pucallpa', addressCountry: 'PE' },
+  email: `mailto:${CORREO}`,
+  url: 'https://yoshioonuki.github.io/',
+  sameAs: REDES.map(({ enlace }) => enlace),
+};
+---
+
+<Base>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(persona)} />
+  <Portada />
+  <SobreMi />
+  <Proyectos />
+  <Stack />
+  <Trayectoria />
+  <Contacto />
+</Base>

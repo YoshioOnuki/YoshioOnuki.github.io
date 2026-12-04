@@ -1,22 +1,60 @@
 # Portafolio de Yoshio Onuki
 
-Bienvenido a mi portafolio. Soy un **Desarrollador Web** apasionado por crear aplicaciones web interactivas y optimizadas. A lo largo de mi carrera he trabajado con diversas tecnologías y he contribuido en múltiples proyectos, siempre buscando mejorar la experiencia de usuario y la eficiencia en el desarrollo.
+Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-## Tecnologías y Herramientas
+La versión 2.0.0 publica el sitio completo en HTML; la escena 3D llega en las siguientes versiones. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
-- **Lenguajes**: C++, Java, PHP, Python, HTML5, CSS3
-- **Frameworks**: Laravel, Livewire, Spring Boot, Alpine.js, Bootstrap, Tailwind
-- **Bases de datos**: MySQL, PostgreSQL, SQL Server
-- **Control de versiones**: Git, GitHub, GitLab
-- **Herramientas de desarrollo**: Composer, VS Code, Eclipse, IntelliJ IDEA, PyCharm, DataGrip, Anaconda, DBeaver, Git, GitHub, Postman, Xampp
-- **Otros**: Selenium WebDriver, WordPress, Joomla
+## Stack
 
-## Contacto
+- [Astro 7](https://astro.build): el sitio sale como HTML estático y el JavaScript llega solo a las islas que lo necesitan.
+- React 19 con [React Three Fiber](https://r3f.docs.pmnd.rs) 9, drei 10 y [Three.js](https://threejs.org) 0.187, solo para la escena 3D.
+- Atkinson Hyperlegible Next y Mono, servidas desde el propio sitio.
+- GitHub Pages, publicado con GitHub Actions.
 
-Puedes contactarme para proyectos o consultas:
+## Comandos
 
-- **Correo electrónico**: [onukinavas@gmail.com](mailto:onukinavas@gmail.com)
-- **GitHub**: [YoshioOnuki]([https://github.com/tu-perfil](https://github.com/YoshioOnuki))
-- **LinkedIn**: [YoshioOnuki]([https://linkedin.com/in/tu-perfil](https://www.linkedin.com/in/yoshio-onuki-480b70283/))
+Requiere Node 22.23.4 o más reciente (ver `.nvmrc`).
 
-Gracias por visitar mi portafolio. ¡Estoy emocionado de colaborar en nuevos proyectos!
+| Comando | Qué hace |
+| --- | --- |
+| `npm install` | Instala las dependencias |
+| `npm run dev` | Servidor local en http://localhost:4321 (con `-- --host`, también en la red local) |
+| `npm run build` | Compila el sitio en `dist/` |
+| `npm run preview` | Sirve `dist/` para revisarlo |
+| `npm run check` | Revisa tipos y plantillas |
+| `npm run peso` | Compara el JS de cada página con el presupuesto (después de `build`) |
+| `npm run accesibilidad` | Pasa axe por cada página en claro y oscuro, a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
+| `npm run tokens -- <ruta>` | Regenera los colores desde `scripts/svg/tema.mjs` del perfil |
+
+La terminal muestra la actividad de GitHub, que se lee al compilar. En local hace falta un token; sin él, esas filas no aparecen:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) npm run dev
+```
+
+## Estructura
+
+```text
+src/
+├── pages/          index.astro, 404.astro, sitemap.xml.ts y laboratorio/
+├── layouts/        Base.astro: <head>, tema y movimiento sin parpadeo, cabecera y pie
+├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
+├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
+├── scripts/        preferencias.ts: tema y movimiento
+├── escena/         la isla 3D en React y sus shaders
+└── estilos/        tokens.css (generado) y base.css
+scripts/            tokens.mjs, peso.mjs y accesibilidad.mjs
+public/             favicon, íconos del stack y texturas
+```
+
+`/laboratorio/escena/` es la prueba técnica de la escena 3D: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido.
+
+## Flujo de trabajo
+
+GitFlow: `main` es lo publicado y solo recibe `release/*` y `hotfix/*`, cada una con su etiqueta `vX.Y.Z`; `develop` integra las ramas `feature/*`, `bugfix/*`, `chore/*` y `docs/*`. Commits con Conventional Commits en español.
+
+`.github/workflows/desplegar.yml` publica `main` en GitHub Pages en cada push, cada día a las 00:30 de Lima y a mano. Necesita que Pages tenga «GitHub Actions» como fuente.
+
+## Créditos
+
+El kené es arte del pueblo shipibo-konibo; la trama viene del SIGA UNIA NBB. Los íconos del stack son de [skillicons.dev](https://skillicons.dev) (MIT); ver `public/iconos/LICENCIA.md`.

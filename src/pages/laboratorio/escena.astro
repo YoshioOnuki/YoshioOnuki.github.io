@@ -1,0 +1,60 @@
+---
+// Laboratorio de la fase 0: mide el peso de la isla 3D y los FPS en cada equipo.
+// No se indexa ni se enlaza desde el sitio.
+import Base from '../../layouts/Base.astro';
+import Prueba from '../../escena/Prueba.tsx';
+---
+
+<Base titulo="Laboratorio: escena 3D - Yoshio Onuki Navas" indexar={false} marco={false}>
+  <h1 class="visualmente-oculto">Prueba técnica de la escena 3D</h1>
+  <Prueba client:only="react" />
+  <div class="nota">
+    <p>Prueba técnica de la fase 0: la trama kené, el procesador y la calidad adaptable.</p>
+    <p class="texto-tenue">
+      Con <code>?diagnostico</code> se ven los FPS, las llamadas de dibujo y la densidad de píxeles. Con
+      <code>?diagnostico&amp;continuo</code> la escena dibuja sin parar, para medir el rendimiento sostenido.
+    </p>
+    <p class="texto-tenue">Kené: arte del pueblo shipibo-konibo, tomado de la trama del SIGA UNIA NBB.</p>
+  </div>
+</Base>
+
+<style is:global>
+  .escena {
+    height: 100svh;
+  }
+
+  .diagnostico {
+    position: fixed;
+    top: 1rem;
+    inset-inline-start: 1rem;
+    max-inline-size: calc(100% - 2rem);
+    margin: 0;
+    white-space: pre-wrap;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-trazo);
+    border-radius: 8px;
+    background: var(--color-elevado);
+    color: var(--color-texto);
+    font-family: var(--fuente-mono);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sin-webgl {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 2rem;
+    color: var(--color-texto-tenue);
+    text-align: center;
+  }
+
+  .nota {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 65ch;
+    margin-inline: auto;
+    padding: 2rem clamp(1.25rem, 5vw, 4rem) 4rem;
+  }
+</style>

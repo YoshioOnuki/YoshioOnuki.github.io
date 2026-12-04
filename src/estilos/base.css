@@ -1,0 +1,217 @@
+/* Base del sitio: tipografía, enlaces, foco, botones y utilidades.
+   Los colores salen de tokens.css. El movimiento solo corre con
+   data-movimiento="completo" en <html> (lo fija el script de Base.astro). */
+
+:root {
+  --fuente-texto: 'Atkinson Hyperlegible Next Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --fuente-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Curvas: entradas (la SALIDA del perfil) y cambio de ícono. */
+  --salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --icono: cubic-bezier(0.2, 0, 0, 1);
+
+  --ancho-contenido: 72rem;
+  --margen: clamp(1.25rem, 5vw, 4rem);
+  --alto-cabecera: 4.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--fuente-texto);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: var(--alto-cabecera);
+  }
+}
+
+body {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-acento);
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-acento-vivo);
+  outline-offset: 2px;
+}
+
+/* Destinos de foco por código (el salto y los comandos de la terminal): sin anillo. */
+#contenido:focus,
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Al cambiar de tema, ninguna transición de color se dispara a la vez. */
+.sin-transiciones *,
+.sin-transiciones *::before,
+.sin-transiciones *::after {
+  transition: none !important;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+.seccion {
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
+}
+
+.seccion-cabeza {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-end: clamp(2rem, 4vw, 3rem);
+}
+
+.etiqueta-seccion {
+  color: var(--color-texto-tenue);
+  font-family: var(--fuente-mono);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.titulo-seccion {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.intro-seccion {
+  max-width: 65ch;
+  color: var(--color-texto-tenue);
+  text-wrap: pretty;
+}
+
+.texto-tenue {
+  color: var(--color-texto-tenue);
+}
+
+.mono {
+  font-family: var(--fuente-mono);
+}
+
+/* Botones y enlaces con forma de botón */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.boton svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.boton-principal {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+.boton-secundario {
+  border-color: var(--color-trazo);
+  background: transparent;
+  color: var(--color-texto);
+}
+
+@media (hover: hover) {
+  .boton-secundario {
+    transition: border-color 150ms ease;
+  }
+
+  .boton-secundario:hover {
+    border-color: var(--color-acento-vivo);
+  }
+}
+
+:root[data-movimiento='completo'] .boton {
+  transition-property: transform, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+:root[data-movimiento='completo'] .boton:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.saltar {
+  position: absolute;
+  z-index: 20;
+  top: 1rem;
+  inset-inline-start: 1rem;
+  padding: 0.625rem 1rem;
+  border-radius: 8px;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 2rem));
+}
+
+.saltar:focus-visible {
+  transform: none;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

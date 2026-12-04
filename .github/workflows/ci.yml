@@ -1,0 +1,33 @@
+name: CI
+
+# Cada PR a develop o a main revisa tipos, compila, compara el peso con el
+# presupuesto y pasa axe por cada página (con el Chrome del runner).
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tipos y plantillas
+        run: npm run check
+      - name: Compilación
+        run: npm run build
+      - name: Presupuesto de peso
+        run: npm run peso
+      - name: Accesibilidad
+        run: npm run accesibilidad
