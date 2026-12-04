@@ -1,0 +1,54 @@
+/* Generado por scripts/tokens.mjs a partir de scripts/svg/tema.mjs del perfil
+   (YoshioOnuki/YoshioOnuki). No se edita a mano: se regenera. */
+
+:root,
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --color-fondo: #ffffff;
+  --color-superficie: #ffffff;
+  --color-elevado: #f6f8fa;
+  --color-texto: #1f2328;
+  --color-texto-tenue: #59636e;
+  --color-acento: #1b488a;
+  --color-acento-vivo: #215db3;
+  --color-borde: #d0d7de;
+  --color-trazo: #8c959f;
+  --color-exito: #116329;
+  --color-aviso: #7d4e00;
+  --color-sobre-acento: #ffffff;
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --color-fondo: #010409;
+  --color-superficie: #0d1117;
+  --color-elevado: #151b23;
+  --color-texto: #e6edf3;
+  --color-texto-tenue: #9198a1;
+  --color-acento: #9ec0f2;
+  --color-acento-vivo: #73a0e2;
+  --color-borde: #30363d;
+  --color-trazo: #6e7681;
+  --color-exito: #3fb950;
+  --color-aviso: #d29922;
+  --color-sobre-acento: #010409;
+}
+
+/* Sin JavaScript no hay data-tema: manda la preferencia del sistema. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    color-scheme: dark;
+    --color-fondo: #010409;
+    --color-superficie: #0d1117;
+    --color-elevado: #151b23;
+    --color-texto: #e6edf3;
+    --color-texto-tenue: #9198a1;
+    --color-acento: #9ec0f2;
+    --color-acento-vivo: #73a0e2;
+    --color-borde: #30363d;
+    --color-trazo: #6e7681;
+    --color-exito: #3fb950;
+    --color-aviso: #d29922;
+    --color-sobre-acento: #010409;
+  }
+}
