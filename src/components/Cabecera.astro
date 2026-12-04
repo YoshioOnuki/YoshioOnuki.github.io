@@ -1,5 +1,5 @@
 ---
-// Cabecera: marca, secciones (desde tablet) y Ajustes de tema y movimiento.
+// Cabecera: marca, secciones (desde tablet) y Ajustes de movimiento. El sitio es solo oscuro.
 import { NAVEGACION } from '../datos/secciones';
 ---
 
@@ -36,12 +36,6 @@ import { NAVEGACION } from '../datos/secciones';
   <div id="ajustes" class="ajustes" popover>
     <p class="ajustes-titulo">Ajustes de visualización</p>
     <fieldset>
-      <legend>Tema</legend>
-      <label><input type="radio" name="tema" value="sistema" /> Como el sistema</label>
-      <label><input type="radio" name="tema" value="claro" /> Claro</label>
-      <label><input type="radio" name="tema" value="oscuro" /> Oscuro</label>
-    </fieldset>
-    <fieldset>
       <legend>Movimiento</legend>
       <label><input type="radio" name="movimiento" value="sistema" /> Como el sistema</label>
       <label><input type="radio" name="movimiento" value="reducido" /> Reducido</label>
@@ -51,24 +45,14 @@ import { NAVEGACION } from '../datos/secciones';
 </header>
 
 <script>
-  import {
-    alCambiar,
-    cambiarMovimiento,
-    cambiarTema,
-    movimientoElegido,
-    temaElegido,
-    type Movimiento,
-    type Tema,
-  } from '../scripts/preferencias';
+  import { alCambiar, cambiarMovimiento, movimientoElegido, type Movimiento } from '../scripts/preferencias';
 
   const radios = (nombre: string) => document.querySelectorAll<HTMLInputElement>(`input[name="${nombre}"]`);
 
   function marcar() {
-    radios('tema').forEach((radio) => (radio.checked = radio.value === temaElegido()));
     radios('movimiento').forEach((radio) => (radio.checked = radio.value === movimientoElegido()));
   }
 
-  radios('tema').forEach((radio) => radio.addEventListener('change', () => cambiarTema(radio.value as Tema)));
   radios('movimiento').forEach((radio) =>
     radio.addEventListener('change', () => cambiarMovimiento(radio.value as Movimiento)),
   );
@@ -202,10 +186,6 @@ import { NAVEGACION } from '../datos/secciones';
     gap: 0.125rem;
     padding: 0;
     border: 0;
-  }
-
-  .ajustes fieldset + fieldset {
-    margin-block-start: 1.25rem;
   }
 
   .ajustes legend {

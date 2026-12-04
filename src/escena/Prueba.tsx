@@ -49,11 +49,10 @@ type Preferencias = {
 function leerColores(): Colores {
   const estilos = getComputedStyle(document.documentElement);
   const color = (variable: string) => new Color(estilos.getPropertyValue(variable).trim());
-  const oscuro = document.documentElement.dataset.tema === 'oscuro';
   return {
-    placa: color(oscuro ? '--color-superficie' : '--color-fondo'),
+    placa: color('--color-superficie'),
     apagado: color('--color-trazo'),
-    encendido: color(oscuro ? '--color-acento-vivo' : '--color-acento'),
+    encendido: color('--color-acento-vivo'),
     cuerpo: color('--color-elevado'),
     pines: color('--color-trazo'),
   };
@@ -73,16 +72,6 @@ function leerPreferencias(): Preferencias {
   };
 }
 
-// Los colores siguen al tema: se releen cuando cambia data-tema en <html>.
-function useColores() {
-  const [colores, setColores] = useState(leerColores);
-  useEffect(() => {
-    const observador = new MutationObserver(() => setColores(leerColores()));
-    observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
-    return () => observador.disconnect();
-  }, []);
-  return colores;
-}
 
 // Aproxima la curva de salida del perfil, cubic-bezier(0.23, 1, 0.32, 1).
 const salida = (t: number) => 1 - Math.pow(1 - t, 5);
@@ -319,7 +308,8 @@ function Diagnostico({
 }
 
 export default function Prueba() {
-  const colores = useColores();
+  // El sitio es solo oscuro: los colores se leen una vez.
+  const [colores] = useState(leerColores);
   const [preferencias] = useState(leerPreferencias);
   // Arranca en calidad media; PerformanceMonitor sube o baja según los FPS.
   const [densidad, setDensidad] = useState(1.5);

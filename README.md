@@ -2,13 +2,14 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.0.0 publica el sitio completo en HTML; la escena 3D llega en las siguientes versiones. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.1.0 publica el sitio completo en HTML, solo en modo oscuro; la escena 3D llega en las siguientes versiones. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
 - [Astro 7](https://astro.build): el sitio sale como HTML estático y el JavaScript llega solo a las islas que lo necesitan.
 - React 19 con [React Three Fiber](https://r3f.docs.pmnd.rs) 9, drei 10 y [Three.js](https://threejs.org) 0.187, solo para la escena 3D.
 - Atkinson Hyperlegible Next y Mono, servidas desde el propio sitio.
+- Solo modo oscuro, con los colores del tema oscuro del perfil de GitHub.
 - GitHub Pages, publicado con GitHub Actions.
 
 ## Comandos
@@ -23,8 +24,9 @@ Requiere Node 22.23.4 o más reciente (ver `.nvmrc`).
 | `npm run preview` | Sirve `dist/` para revisarlo |
 | `npm run check` | Revisa tipos y plantillas |
 | `npm run peso` | Compara el JS de cada página con el presupuesto (después de `build`) |
-| `npm run accesibilidad` | Pasa axe por cada página en claro y oscuro, a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
-| `npm run tokens -- <ruta>` | Regenera los colores desde `scripts/svg/tema.mjs` del perfil |
+| `npm run accesibilidad` | Pasa axe por cada página a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
+| `npm run tokens -- <ruta>` | Regenera los colores desde el tema oscuro de `scripts/svg/tema.mjs` del perfil |
+| `python3 scripts/kene.py <ruta> public/datos/trama.json` | Regenera el grafo de la trama desde `public/media/kene` del SIGA (pide numpy, scipy, scikit-image y Pillow) |
 
 La terminal muestra la actividad de GitHub, que se lee al compilar. En local hace falta un token; sin él, esas filas no aparecen:
 
@@ -37,17 +39,19 @@ GITHUB_TOKEN=$(gh auth token) npm run dev
 ```text
 src/
 ├── pages/          index.astro, 404.astro, sitemap.xml.ts y laboratorio/
-├── layouts/        Base.astro: <head>, tema y movimiento sin parpadeo, cabecera y pie
+├── layouts/        Base.astro: <head>, movimiento sin parpadeo, cabecera y pie
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
-├── scripts/        preferencias.ts: tema y movimiento
+├── scripts/        preferencias.ts: el ajuste de movimiento
 ├── escena/         la isla 3D en React y sus shaders
 └── estilos/        tokens.css (generado) y base.css
-scripts/            tokens.mjs, peso.mjs y accesibilidad.mjs
-public/             favicon, íconos del stack y texturas
+scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene.py
+public/             favicon, íconos del stack, texturas y datos/trama.json
 ```
 
 `/laboratorio/escena/` es la prueba técnica de la escena 3D: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido.
+
+`/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto, une las islas con vías y mide con Dijkstra la distancia de cada vértice al procesador.
 
 ## Flujo de trabajo
 

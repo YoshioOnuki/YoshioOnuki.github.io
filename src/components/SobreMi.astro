@@ -115,21 +115,19 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
           </button>
         ))
       }
-      <button class="boton boton-secundario mono atajo" type="button" data-comando-tema>tema oscuro</button>
     </div>
   </div>
 </section>
 
 <script>
   import { SECCIONES } from '../datos/secciones';
-  import { cambiarMovimiento, cambiarTema, alCambiar, movimientoCompleto } from '../scripts/preferencias';
+  import { cambiarMovimiento, movimientoCompleto } from '../scripts/preferencias';
 
   const terminal = document.querySelector<HTMLElement>('[data-terminal]')!;
   const tecleo = terminal.querySelector<HTMLElement>('[data-tecleo]')!;
   const formulario = terminal.querySelector<HTMLFormElement>('[data-formulario]')!;
   const entrada = formulario.querySelector<HTMLInputElement>('input')!;
   const registro = terminal.querySelector<HTMLElement>('[data-registro]')!;
-  const atajoTema = document.querySelector<HTMLButtonElement>('[data-comando-tema]')!;
 
   // Tiempos del perfil: de 22 a 46 ms por tecla, una pausa breve en los espacios
   // y la salida línea a línea. Todo dura menos de 5 s y corre una sola vez.
@@ -169,7 +167,6 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
   const AYUDA = [
     ...SECCIONES.map(({ comando, nombre }) => `${comando.padEnd(22)}${nombre}`),
     `${'route:list'.padEnd(22)}Rutas del sitio`,
-    `${'tema claro | oscuro'.padEnd(22)}Cambia el tema`,
     `${'movimiento reducido'.padEnd(22)}Menos animaciones`,
     `${'limpiar'.padEnd(22)}Borra lo escrito`,
   ];
@@ -215,13 +212,6 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
       anotar(comando, ['/'.padEnd(22) + 'Portada', ...SECCIONES.map(({ id, nombre: n }) => `/#${id}`.padEnd(22) + n)]);
       return;
     }
-    if (nombre === 'tema') {
-      if (opcion === 'claro' || opcion === 'oscuro' || opcion === 'sistema') {
-        cambiarTema(opcion);
-        anotar(comando, [`Tema: ${opcion}.`]);
-      } else anotar(comando, ['Opciones: tema claro, tema oscuro o tema sistema.']);
-      return;
-    }
     if (nombre === 'movimiento') {
       if (opcion === 'reducido' || opcion === 'completo' || opcion === 'sistema') {
         cambiarMovimiento(opcion);
@@ -247,14 +237,6 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
   document.querySelectorAll<HTMLButtonElement>('[data-comando]').forEach((boton) =>
     boton.addEventListener('click', () => ejecutar(boton.dataset.comando ?? '')),
   );
-
-  // El atajo de tema ofrece siempre el contrario del que se ve.
-  const rotularTema = () => {
-    atajoTema.textContent = document.documentElement.dataset.tema === 'oscuro' ? 'tema claro' : 'tema oscuro';
-  };
-  atajoTema.addEventListener('click', () => ejecutar(atajoTema.textContent ?? ''));
-  alCambiar(rotularTema);
-  rotularTema();
 </script>
 
 <style>
