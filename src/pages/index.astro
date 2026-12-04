@@ -1,101 +1,33 @@
 ---
-// Portada provisional de la fase 0: solo el texto. La escena 3D y las demás
-// secciones llegan en las fases siguientes.
+// Portada del sitio: todas las secciones en HTML. La escena 3D llega en la fase 3.
 import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import SobreMi from '../components/SobreMi.astro';
+import Proyectos from '../components/Proyectos.astro';
+import Stack from '../components/Stack.astro';
+import Trayectoria from '../components/Trayectoria.astro';
+import Contacto from '../components/Contacto.astro';
+import { CORREO, REDES } from '../datos/proyectos';
+
+const persona = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Yoshio Onuki Navas',
+  jobTitle: 'Desarrollador de software',
+  worksFor: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional Intercultural de la Amazonía' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Pucallpa', addressCountry: 'PE' },
+  email: `mailto:${CORREO}`,
+  url: 'https://yoshioonuki.github.io/',
+  sameAs: REDES.map(({ enlace }) => enlace),
+};
 ---
 
 <Base>
-  <section class="portada" aria-labelledby="nombre">
-    <p class="saludo mono">Hola, soy</p>
-    <h1 id="nombre" class="nombre">Yoshio Onuki Navas</h1>
-    <p class="rol">Desarrollador de software</p>
-    <p class="texto-tenue">Laravel, Livewire y bases de datos relacionales</p>
-    <p class="texto-tenue">Universidad Nacional Intercultural de la Amazonía, Pucallpa (Perú)</p>
-    <div class="acciones">
-      <a class="boton boton-principal" href="mailto:onukinavas@gmail.com">Escribirme</a>
-      <a class="boton boton-secundario" href="https://www.linkedin.com/in/yoshio-onuki-navas/">LinkedIn</a>
-    </div>
-  </section>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(persona)} />
+  <Portada />
+  <SobreMi />
+  <Proyectos />
+  <Stack />
+  <Trayectoria />
+  <Contacto />
 </Base>
-
-<style>
-  .portada {
-    display: grid;
-    align-content: center;
-    gap: 0.75rem;
-    min-height: 100svh;
-    max-width: 72rem;
-    margin-inline: auto;
-    padding: 6rem clamp(1.25rem, 5vw, 4rem);
-  }
-
-  .saludo {
-    color: var(--color-texto-tenue);
-    font-size: 0.9375rem;
-  }
-
-  .nombre {
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  .rol {
-    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  .boton {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.25rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-weight: 600;
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .boton-principal {
-    background: var(--color-acento);
-    color: var(--color-sobre-acento);
-  }
-
-  .boton-secundario {
-    border-color: var(--color-trazo);
-    color: var(--color-texto);
-  }
-
-  @media (hover: hover) {
-    .boton-secundario {
-      transition: border-color 150ms ease;
-    }
-
-    .boton-secundario:hover {
-      border-color: var(--color-acento-vivo);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .boton {
-      transition-property: transform, border-color;
-      transition-duration: 150ms;
-      transition-timing-function: ease-out;
-    }
-
-    .boton:active {
-      transform: scale(0.96);
-    }
-  }
-</style>

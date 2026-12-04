@@ -1,0 +1,438 @@
+---
+// Sobre mí: dos frases y la terminal con `php artisan about`, que después
+// acepta comandos para recorrer el sitio. Todo el texto ya viene en el HTML:
+// el tecleo es decorativo y, con movimiento reducido o sin JavaScript, se ve
+// el resultado final.
+import { actividad } from '../datos/github';
+
+const github = await actividad();
+
+const SECCIONES_TERMINAL: { titulo: string; filas: [string, string][] }[] = [
+  {
+    titulo: 'Desarrollador',
+    filas: [
+      ['Nombre', 'Yoshio Onuki Navas'],
+      ['Rol', 'Desarrollador de software'],
+      ['Trabajo', 'Universidad Nacional Intercultural de la Amazonía'],
+      ['Ubicación', 'Pucallpa, Perú'],
+      ['Especialidad', 'Laravel, Livewire y bases de datos relacionales'],
+      ['Idiomas', 'Español y portugués (intermedio)'],
+    ],
+  },
+];
+
+if (github) {
+  SECCIONES_TERMINAL.push({
+    titulo: 'Actividad en GitHub',
+    filas: [
+      ['Contribuciones en el último año', github.total],
+      ['Racha actual', github.rachaActual],
+      ['Racha más larga', github.rachaMax],
+    ],
+  });
+}
+
+const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
+---
+
+<section id="sobre-mi" class="seccion" aria-labelledby="titulo-sobre-mi">
+  <div class="contenedor sobre-mi">
+    <div class="seccion-cabeza">
+      <p class="etiqueta-seccion" aria-hidden="true">php artisan about</p>
+      <h2 id="titulo-sobre-mi" class="titulo-seccion" tabindex="-1">Sobre mí</h2>
+    </div>
+
+    <div class="sobre-mi-texto">
+      <p>
+        Soy bachiller en Ingeniería de Sistemas y desarrollador de software en la Universidad Nacional Intercultural de la
+        Amazonía, en Pucallpa (Perú).
+      </p>
+      <p>
+        Construyo sistemas web para universidades y empresas con Laravel y PHP, y me especializo en Livewire y en el diseño de
+        bases de datos relacionales.
+      </p>
+    </div>
+
+    <figure class="terminal" data-terminal aria-label="Terminal">
+      <div class="terminal-barra">
+        <span class="terminal-puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="terminal-titulo" aria-hidden="true">yoshio@pucallpa: ~</span>
+      </div>
+
+      <div class="terminal-cuerpo">
+        <p class="linea">
+          <span class="prompt" aria-hidden="true">$</span>
+          <span class="visualmente-oculto">php artisan about</span>
+          <span aria-hidden="true" data-tecleo="php artisan about">php artisan about</span>
+        </p>
+
+        <div class="salida" data-salida>
+          {
+            SECCIONES_TERMINAL.map(({ titulo, filas }) => (
+              <div class="bloque">
+                <p class="linea bloque-titulo">{titulo}</p>
+                <dl>
+                  {filas.map(([clave, valor]) => (
+                    <div class="linea fila">
+                      <dt>{clave}</dt>
+                      <dd>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))
+          }
+        </div>
+
+        <form class="terminal-prompt" data-formulario>
+          <label for="comando" class="prompt">
+            <span aria-hidden="true">$</span>
+            <span class="visualmente-oculto">Comando</span>
+          </label>
+          <input
+            id="comando"
+            name="comando"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="send"
+            placeholder="ayuda"
+            aria-describedby="terminal-pista"
+          />
+        </form>
+        <p id="terminal-pista" class="terminal-pista">Se puede escribir un comando o elegir uno de los de abajo; «ayuda» los muestra todos.</p>
+        <div class="registro" role="log" aria-live="polite" data-registro></div>
+      </div>
+    </figure>
+
+    <div class="atajos" role="group" aria-label="Comandos de la terminal">
+      {
+        ATAJOS.map((comando) => (
+          <button class="boton boton-secundario mono atajo" type="button" data-comando={comando}>
+            {comando}
+          </button>
+        ))
+      }
+      <button class="boton boton-secundario mono atajo" type="button" data-comando-tema>tema oscuro</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { SECCIONES } from '../datos/secciones';
+  import { cambiarMovimiento, cambiarTema, alCambiar, movimientoCompleto } from '../scripts/preferencias';
+
+  const terminal = document.querySelector<HTMLElement>('[data-terminal]')!;
+  const tecleo = terminal.querySelector<HTMLElement>('[data-tecleo]')!;
+  const formulario = terminal.querySelector<HTMLFormElement>('[data-formulario]')!;
+  const entrada = formulario.querySelector<HTMLInputElement>('input')!;
+  const registro = terminal.querySelector<HTMLElement>('[data-registro]')!;
+  const atajoTema = document.querySelector<HTMLButtonElement>('[data-comando-tema]')!;
+
+  // Tiempos del perfil: de 22 a 46 ms por tecla, una pausa breve en los espacios
+  // y la salida línea a línea. Todo dura menos de 5 s y corre una sola vez.
+  const espera = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+
+  async function teclear() {
+    const texto = tecleo.dataset.tecleo ?? '';
+    let semilla = 7;
+    const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+    tecleo.textContent = '';
+    terminal.classList.replace('terminal--esperando', 'terminal--escribiendo');
+    for (const letra of texto) {
+      await espera(22 + azar() * 24 + (letra === ' ' ? 15 : 0));
+      tecleo.textContent += letra;
+    }
+    await espera(200);
+    const lineas = terminal.querySelectorAll<HTMLElement>('[data-salida] .linea');
+    lineas.forEach((linea, i) => setTimeout(() => linea.classList.add('visible'), i * 40));
+    await espera(lineas.length * 40 + 150);
+    terminal.classList.remove('terminal--escribiendo');
+  }
+
+  // Solo se teclea si la terminal todavía no está a la vista: así nadie ve
+  // el texto aparecer, borrarse y volver a escribirse.
+  if (movimientoCompleto() && 'IntersectionObserver' in window && terminal.getBoundingClientRect().top > innerHeight) {
+    terminal.classList.add('terminal--esperando');
+    const observador = new IntersectionObserver((entradas) => {
+      if (!entradas.some((e) => e.isIntersecting)) return;
+      observador.disconnect();
+      if (movimientoCompleto()) teclear();
+      else terminal.classList.remove('terminal--esperando');
+    }, { threshold: 0.35 });
+    observador.observe(terminal);
+  }
+
+  // Comandos
+  const AYUDA = [
+    ...SECCIONES.map(({ comando, nombre }) => `${comando.padEnd(22)}${nombre}`),
+    `${'route:list'.padEnd(22)}Rutas del sitio`,
+    `${'tema claro | oscuro'.padEnd(22)}Cambia el tema`,
+    `${'movimiento reducido'.padEnd(22)}Menos animaciones`,
+    `${'limpiar'.padEnd(22)}Borra lo escrito`,
+  ];
+
+  function anotar(comando: string, lineas: string[]) {
+    const bloque = document.createElement('div');
+    bloque.className = 'registro-bloque';
+    const eco = document.createElement('p');
+    eco.className = 'registro-eco';
+    eco.textContent = `$ ${comando}`;
+    bloque.append(eco);
+    for (const texto of lineas) {
+      const linea = document.createElement('p');
+      linea.textContent = texto;
+      bloque.append(linea);
+    }
+    registro.append(bloque);
+    while (registro.children.length > 5) registro.firstElementChild?.remove();
+  }
+
+  function ir(id: string) {
+    const seccion = document.getElementById(id);
+    if (!seccion) return;
+    history.replaceState(null, '', `#${id}`);
+    seccion.scrollIntoView({ behavior: movimientoCompleto() ? 'smooth' : 'auto', block: 'start' });
+    seccion.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }
+
+  function ejecutar(escrito: string) {
+    const comando = escrito.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (!comando) return;
+    const [nombre, opcion] = comando.replace(/^php artisan /, '').split(' ');
+
+    if (nombre === 'limpiar' || nombre === 'clear') {
+      registro.replaceChildren();
+      return;
+    }
+    if (nombre === 'ayuda' || nombre === 'help' || nombre === 'list') {
+      anotar(comando, AYUDA);
+      return;
+    }
+    if (nombre === 'route:list') {
+      anotar(comando, ['/'.padEnd(22) + 'Portada', ...SECCIONES.map(({ id, nombre: n }) => `/#${id}`.padEnd(22) + n)]);
+      return;
+    }
+    if (nombre === 'tema') {
+      if (opcion === 'claro' || opcion === 'oscuro' || opcion === 'sistema') {
+        cambiarTema(opcion);
+        anotar(comando, [`Tema: ${opcion}.`]);
+      } else anotar(comando, ['Opciones: tema claro, tema oscuro o tema sistema.']);
+      return;
+    }
+    if (nombre === 'movimiento') {
+      if (opcion === 'reducido' || opcion === 'completo' || opcion === 'sistema') {
+        cambiarMovimiento(opcion);
+        anotar(comando, [`Movimiento: ${opcion}.`]);
+      } else anotar(comando, ['Opciones: movimiento reducido, movimiento completo o movimiento sistema.']);
+      return;
+    }
+    const seccion = SECCIONES.find((s) => s.comando === nombre);
+    if (seccion) {
+      anotar(comando, [`Abriendo ${seccion.nombre}.`]);
+      ir(seccion.id);
+      return;
+    }
+    anotar(comando, [`No existe el comando «${nombre}». Con «ayuda» se ven los disponibles.`]);
+  }
+
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    ejecutar(entrada.value);
+    entrada.value = '';
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-comando]').forEach((boton) =>
+    boton.addEventListener('click', () => ejecutar(boton.dataset.comando ?? '')),
+  );
+
+  // El atajo de tema ofrece siempre el contrario del que se ve.
+  const rotularTema = () => {
+    atajoTema.textContent = document.documentElement.dataset.tema === 'oscuro' ? 'tema claro' : 'tema oscuro';
+  };
+  atajoTema.addEventListener('click', () => ejecutar(atajoTema.textContent ?? ''));
+  alCambiar(rotularTema);
+  rotularTema();
+</script>
+
+<style>
+  .sobre-mi {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .sobre-mi .seccion-cabeza {
+    margin-block-end: 0;
+  }
+
+  .sobre-mi-texto {
+    display: grid;
+    gap: 1rem;
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+
+  .terminal {
+    max-width: 52rem;
+    overflow: hidden;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-superficie);
+    font-family: var(--fuente-mono);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .terminal-barra {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border-block-end: 1px solid var(--color-borde);
+    background: var(--color-elevado);
+  }
+
+  .terminal-puntos {
+    position: absolute;
+    inset-inline-start: 1rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .terminal-puntos i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-borde);
+  }
+
+  .terminal-titulo {
+    color: var(--color-texto-tenue);
+    font-size: 0.8125rem;
+  }
+
+  .terminal-cuerpo {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem clamp(1rem, 3vw, 1.5rem) 1.5rem;
+  }
+
+  .prompt {
+    color: var(--color-acento-vivo);
+  }
+
+  .linea > .prompt {
+    margin-inline-end: 1ch;
+  }
+
+  .salida {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem;
+  }
+
+  .bloque-titulo {
+    color: var(--color-acento);
+    font-weight: 700;
+  }
+
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75ch;
+  }
+
+  /* Puntos guía entre la clave y el valor, como en `php artisan about`. */
+  .fila dt {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 0.75ch;
+    color: var(--color-texto-tenue);
+  }
+
+  .fila dt::after {
+    content: '';
+    flex: 1 1 2ch;
+    min-width: 2ch;
+    margin-block-end: 0.4em;
+    border-block-end: 2px dotted var(--color-trazo);
+  }
+
+  .fila dd {
+    margin-inline-start: auto;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .terminal-prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.75ch;
+    margin-block-start: 0.5rem;
+  }
+
+  .terminal-prompt input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--color-trazo);
+    border-radius: 6px;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .terminal-prompt input::placeholder {
+    color: var(--color-texto-tenue);
+  }
+
+  .terminal-pista {
+    color: var(--color-texto-tenue);
+    font-family: var(--fuente-texto);
+    font-size: 0.875rem;
+  }
+
+  .registro:empty {
+    display: none;
+  }
+
+  .registro {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .registro :global(.registro-eco) {
+    color: var(--color-texto-tenue);
+  }
+
+  .atajos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .atajo {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    font-weight: 500;
+  }
+
+  /* Tecleo: antes de llegar a la vista, el comando y la salida esperan ocultos. */
+  .terminal:global(.terminal--esperando) [data-tecleo],
+  .terminal:global(.terminal--esperando) .salida .linea,
+  .terminal:global(.terminal--escribiendo) .salida .linea:not(:global(.visible)) {
+    opacity: 0;
+  }
+
+  .terminal:global(.terminal--escribiendo) .salida .linea {
+    transition: opacity 150ms var(--salida);
+  }
+</style>

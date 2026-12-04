@@ -1,0 +1,108 @@
+---
+// Stack: los tres grupos del perfil, cada tecnología con su ícono claro u oscuro.
+import { GRUPOS, TAMBIEN } from '../datos/stack';
+---
+
+<section id="stack" class="seccion" aria-labelledby="titulo-stack">
+  <div class="contenedor">
+    <div class="seccion-cabeza">
+      <p class="etiqueta-seccion" aria-hidden="true">php artisan stack</p>
+      <h2 id="titulo-stack" class="titulo-seccion" tabindex="-1">Stack</h2>
+    </div>
+
+    <div class="grupos">
+      {
+        GRUPOS.map(({ titulo, items }) => (
+          <div class="grupo">
+            <h3 class="grupo-titulo">{titulo}</h3>
+            <ul class="tecnologias">
+              {items.map(([archivo, nombre]) => (
+                <li class="tecnologia">
+                  <img class="icono-claro" src={`/iconos/claro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
+                  <img class="icono-oscuro" src={`/iconos/oscuro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
+                  <span>{nombre}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="tambien texto-tenue">{TAMBIEN}</p>
+  </div>
+</section>
+
+<style>
+  .grupos {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .grupo {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .grupo {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      align-items: start;
+      gap: 2rem;
+    }
+  }
+
+  .grupo-titulo {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  @media (min-width: 48rem) {
+    .grupo-titulo {
+      padding-block-start: 0.5rem;
+    }
+  }
+
+  .tecnologias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tecnologia {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-superficie);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .tecnologia img {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .icono-oscuro,
+  :root[data-tema='oscuro'] .icono-claro {
+    display: none;
+  }
+
+  :root[data-tema='oscuro'] .icono-oscuro {
+    display: block;
+  }
+
+  .tambien {
+    max-width: 65ch;
+    margin-block-start: 2.5rem;
+  }
+</style>
