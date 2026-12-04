@@ -133,7 +133,7 @@ a {
   min-height: 2.75rem;
   padding: 0.625rem 1.25rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 999px;
   font: inherit;
   font-weight: 600;
   line-height: 1.3;

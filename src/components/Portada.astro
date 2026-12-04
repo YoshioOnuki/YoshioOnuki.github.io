@@ -1,9 +1,9 @@
 ---
-// Portada: nombre, rol y las dos acciones. Detrás se ve la placa (Placa.astro,
+// Portada: nombre, rol y las dos acciones. Detrás se ve la escena (Placa.astro,
 // el lienzo 3D fijo de la página), acomodada al espacio que deja este texto:
 // en escritorio el texto va a la izquierda y el procesador a la derecha; en el
 // celular y la tableta, el procesador arriba y el texto abajo, en la primera
-// pantalla. Hasta que la placa está lista (o sin WebGL 2) se ve la trama en CSS.
+// pantalla. Sin WebGL 2 (o si la escena falla) se ve un póster quieto de ella.
 ---
 
 <section class="portada" aria-labelledby="nombre" data-portada>
@@ -42,32 +42,28 @@
     }
   }
 
-  /* La trama en CSS, cuando no hay escena: arriba o a la derecha, nunca bajo el texto. */
+  /* El póster de la escena, solo cuando no hay escena: arriba o a la derecha, nunca bajo el texto. */
   .portada::before {
     content: '';
     grid-row: 1 / 2;
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: url('/texturas/kene-trama-oscuro.png') 0 0 / 200px auto repeat;
-    opacity: 0.34;
-    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    background: url('/posteres/estudio.jpg') 62% 50% / cover no-repeat;
+    opacity: 0;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    transition: opacity 300ms var(--salida);
   }
 
   @media (min-width: 64rem) {
     .portada::before {
       grid-row: auto;
-      mask-image: linear-gradient(to left, #000 10%, transparent 55%);
+      mask-image: linear-gradient(to left, #000 45%, transparent 85%);
     }
   }
 
-  /* Cuando la placa 3D está lista, la trama en CSS se va con un fundido. */
-  :global(:root.con-escena) .portada::before {
-    opacity: 0;
-  }
-
-  .portada::before {
-    transition: opacity 300ms var(--salida);
+  :global(:root.sin-escena) .portada::before {
+    opacity: 1;
   }
 
   /* Cada línea mide lo que su texto: la escena se acomoda a ese ancho. */
@@ -90,10 +86,10 @@
   }
 
   .nombre {
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-size: clamp(3rem, 7.5vw, 6.5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 

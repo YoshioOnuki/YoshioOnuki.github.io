@@ -12,8 +12,8 @@ import { gzipSync } from 'node:zlib';
 
 // Límites del plan, en KB comprimidos.
 const LIMITES = { inicial: 80, diferido: 330 };
-// Datos que la escena descarga aparte (límite del celular).
-const DATOS = { 'datos/trama.json': 150 };
+// Datos que la escena descarga aparte (límite del celular): la textura del kené original.
+const DATOS = { 'texturas/kene-original.jpg': 300 };
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const KB = 1024;
