@@ -1,0 +1,50 @@
+---
+// Marco común de todas las páginas: <head>, tema sin parpadeo y salto al contenido.
+import '../estilos/tokens.css';
+import '../estilos/base.css';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  indexar?: boolean;
+}
+
+const {
+  titulo = 'Yoshio Onuki Navas - Desarrollador de software',
+  descripcion = 'Desarrollador de software en la Universidad Nacional Intercultural de la Amazonía. Laravel, Livewire y bases de datos relacionales.',
+  indexar = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Antes de pintar: el tema guardado («claro» u «oscuro») o, si no hay, el del sistema.
+      (() => {
+        let tema = null;
+        try {
+          tema = localStorage.getItem('tema');
+        } catch {}
+        if (tema !== 'claro' && tema !== 'oscuro') {
+          tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+        }
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
