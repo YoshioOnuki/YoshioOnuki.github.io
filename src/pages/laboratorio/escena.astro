@@ -21,15 +21,27 @@ import Base from '../../layouts/Base.astro';
 
 <script>
   // La escena se carga diferida, como en la portada.
-  const { montar } = await import('../../escena/montar');
+  const { montar, desmontar } = await import('../../escena/montar');
 
   const parametros = new URLSearchParams(location.search);
   const contenedor = document.querySelector<HTMLElement>('[data-escena]')!;
+
+  // Si la escena no puede mostrarse, se dice en lugar de dejar la pantalla en negro.
+  function avisarFallo() {
+    desmontar();
+    const aviso = document.createElement('p');
+    aviso.className = 'sin-webgl';
+    aviso.textContent = 'Este navegador no pudo mostrar la escena 3D. En la portada se ve la trama sin animación.';
+    contenedor.removeAttribute('aria-hidden');
+    contenedor.replaceChildren(aviso);
+  }
+
   montar(contenedor, {
     estatico: parametros.has('estatico') || document.documentElement.dataset.movimiento === 'reducido',
     diagnostico: parametros.has('diagnostico'),
     continuo: parametros.has('continuo'),
     alListo: () => (document.documentElement.dataset.escenaLista = ''),
+    alFallar: avisarFallo,
   });
 </script>
 

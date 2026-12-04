@@ -181,6 +181,10 @@ import { NAVEGACION } from '../datos/secciones';
     /* Bajo el botón: el borde derecho del contenido, o el margen en pantallas angostas. */
     inset-inline-end: max(var(--margen), calc((100% - var(--ancho-contenido)) / 2 + var(--margen)));
     width: min(19rem, calc(100% - 2rem));
+    /* Con zoom o en pantallas bajas no cabe entero: se desplaza por dentro. */
+    max-block-size: calc(100dvh - var(--alto-cabecera) - 0.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
     padding: 1.25rem 1.5rem 1.5rem;
     border: 1px solid var(--color-borde);

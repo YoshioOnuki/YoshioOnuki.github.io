@@ -7,6 +7,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, RoundedBox } from '@react-three/drei';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BufferAttribute,
   CanvasTexture,
@@ -430,11 +431,14 @@ export default function EscenaPortada({ estatico, texto, alListo, alFallar, diag
         <Director segmentos={segmentos} estado={estado} estatico={estatico} grupo={grupo} alListo={alListo} />
         {diagnostico && <Diagnostico salida={salidaDiagnostico} dpr={dpr} continuo={continuo} />}
       </Canvas>
-      {diagnostico && (
-        <pre ref={salidaDiagnostico} className="diagnostico">
-          Midiendo…
-        </pre>
-      )}
+      {/* Fuera del contenedor de la escena, que es decorativo (aria-hidden): las medidas se leen. */}
+      {diagnostico &&
+        createPortal(
+          <pre ref={salidaDiagnostico} className="diagnostico">
+            Midiendo…
+          </pre>,
+          document.body,
+        )}
     </>
   );
 }

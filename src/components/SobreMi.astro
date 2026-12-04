@@ -223,7 +223,8 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
     if (nombre === 'escena') {
       if (opcion === 'activada' || opcion === 'desactivada' || opcion === 'sistema') {
         cambiarEscena(opcion);
-        anotar(comando, [`Escena 3D: ${opcion}.`]);
+        // Con los mismos nombres que en Ajustes.
+        anotar(comando, [`Escena 3D: ${opcion === 'sistema' ? 'según el equipo' : opcion}.`]);
       } else anotar(comando, ['Opciones: escena activada, escena desactivada o escena sistema.']);
       return;
     }
