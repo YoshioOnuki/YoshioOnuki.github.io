@@ -34,7 +34,7 @@ import { NAVEGACION } from '../datos/secciones';
   </div>
 
   <div id="ajustes" class="ajustes" popover>
-    <h2 class="ajustes-titulo">Ajustes de visualización</h2>
+    <p class="ajustes-titulo">Ajustes de visualización</p>
     <fieldset>
       <legend>Tema</legend>
       <label><input type="radio" name="tema" value="sistema" /> Como el sistema</label>
@@ -177,7 +177,7 @@ import { NAVEGACION } from '../datos/secciones';
     inset: auto;
     inset-block-start: calc(var(--alto-cabecera) - 0.25rem);
     /* Bajo el botón: el borde derecho del contenido, o el margen en pantallas angostas. */
-    inset-inline-end: max(var(--margen), calc((100vw - var(--ancho-contenido)) / 2 + var(--margen)));
+    inset-inline-end: max(var(--margen), calc((100% - var(--ancho-contenido)) / 2 + var(--margen)));
     width: min(19rem, calc(100% - 2rem));
     margin: 0;
     padding: 1.25rem 1.5rem 1.5rem;

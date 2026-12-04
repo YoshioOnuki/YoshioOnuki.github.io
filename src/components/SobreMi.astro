@@ -425,11 +425,14 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
     font-weight: 500;
   }
 
-  /* Tecleo: antes de llegar a la vista, el comando y la salida esperan ocultos. */
-  .terminal:global(.terminal--esperando) [data-tecleo],
-  .terminal:global(.terminal--esperando) .salida .linea,
-  .terminal:global(.terminal--escribiendo) .salida .linea:not(:global(.visible)) {
-    opacity: 0;
+  /* Tecleo: antes de llegar a la vista, el comando y la salida esperan ocultos
+     (solo en pantalla: al imprimir se ve todo). */
+  @media screen {
+    .terminal:global(.terminal--esperando) [data-tecleo],
+    .terminal:global(.terminal--esperando) .salida .linea,
+    .terminal:global(.terminal--escribiendo) .salida .linea:not(:global(.visible)) {
+      opacity: 0;
+    }
   }
 
   .terminal:global(.terminal--escribiendo) .salida .linea {
