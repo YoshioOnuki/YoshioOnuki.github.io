@@ -1,0 +1,74 @@
+---
+// Entradas: cada bloque de las secciones aparece al llegar a la pantalla, una
+// sola vez, con opacidad, 12 px de subida y 4 px de desenfoque en 300 ms; los
+// bloques de una misma sección (título, texto, acciones) y las tarjetas de una
+// lista van a 100 ms entre sí. Con movimiento reducido, solo opacidad en 200 ms.
+// Sin JavaScript todo se ve desde el principio: nada se oculta hasta que este
+// script prepara la entrada.
+---
+
+<script>
+  const raiz = document.documentElement;
+  const RETARDO = 100;
+  const RETARDO_MAXIMO = 300;
+
+  // Los bloques de cada sección y, en las listas largas, cada tarjeta.
+  const bloques = [...document.querySelectorAll<HTMLElement>('main > .seccion > .contenedor > :not(.visualmente-oculto)')];
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('main > .seccion :is(.proyectos > li, .tecnologias)')];
+
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      for (const entrada of entradas) {
+        if (!entrada.isIntersecting) continue;
+        entrada.target.classList.add('entro');
+        observador.unobserve(entrada.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+  );
+
+  function preparar(elementos: HTMLElement[], indice: (elemento: HTMLElement) => number) {
+    for (const elemento of elementos) {
+      // Las tarjetas entran solas: su lista no se anima como bloque.
+      if (tarjetas.some((tarjeta) => elemento !== tarjeta && elemento.contains(tarjeta))) continue;
+      elemento.dataset.entra = '';
+      elemento.style.setProperty('--retardo', `${Math.min(indice(elemento) * RETARDO, RETARDO_MAXIMO)}ms`);
+      observador.observe(elemento);
+    }
+  }
+
+  const posicion = (elemento: HTMLElement) => [...(elemento.parentElement?.children ?? [])].indexOf(elemento);
+  preparar(bloques, posicion);
+  preparar(tarjetas, (elemento) => posicion(elemento) % 3);
+  raiz.classList.add('con-entradas');
+</script>
+
+<style is:global>
+  :root.con-entradas [data-entra]:not(.entro) {
+    opacity: 0;
+  }
+
+  :root.con-entradas[data-movimiento='completo'] [data-entra]:not(.entro) {
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+
+  :root.con-entradas [data-entra].entro {
+    transition: opacity 200ms var(--salida) var(--retardo, 0ms);
+  }
+
+  :root.con-entradas[data-movimiento='completo'] [data-entra].entro {
+    transition:
+      opacity 300ms var(--salida) var(--retardo, 0ms),
+      translate 300ms var(--salida) var(--retardo, 0ms),
+      filter 300ms var(--salida) var(--retardo, 0ms);
+  }
+
+  @media print {
+    :root.con-entradas [data-entra] {
+      opacity: 1 !important;
+      translate: none !important;
+      filter: none !important;
+    }
+  }
+</style>
