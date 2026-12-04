@@ -4,8 +4,9 @@
 // imagen del SIGA, sin redibujar) apenas se ve, como una tela bajo el procesador.
 // El lienzo queda fijo detrás de la página: en la portada el procesador está
 // junto al texto; al bajar viaja a la columna de la derecha y gira con el scroll.
-// En el celular acompaña a la portada y se apaga al bajar. Con movimiento
-// reducido queda quieto.
+// En el celular acompaña a la portada y se apaga al bajar. Se mueve al cargar,
+// con el scroll y con el puntero; sin ellos vuelve al reposo en un par de
+// segundos y deja de dibujar. Con movimiento reducido queda quieto.
 
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, PerformanceMonitor, RoundedBox, Sparkles } from '@react-three/drei';
@@ -249,13 +250,21 @@ function Director({ marco, estatico, grupo, encendido, alListo }: {
   const inclinacion = useRef(new Vector2());
   const listo = useRef(false);
   const inicio = useRef<number | null>(null);
+  // Se mueve al cargar, con el scroll y con el puntero; sin ellos vuelve al
+  // reposo en un par de segundos y deja de dibujar (nada se mueve solo más de 5 s).
+  const ultimo = useRef(performance.now());
+  const actividad = useRef(1);
 
   useEffect(() => {
-    const mover = () => invalidate();
+    const mover = () => {
+      ultimo.current = performance.now();
+      invalidate();
+    };
     addEventListener('scroll', mover, { passive: true });
     if (estatico || !matchMedia('(hover: hover) and (pointer: fine)').matches) return () => removeEventListener('scroll', mover);
     const apuntar = (e: PointerEvent) => {
       puntero.current.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+      ultimo.current = performance.now();
       invalidate();
     };
     addEventListener('pointermove', apuntar, { passive: true });
@@ -298,8 +307,12 @@ function Director({ marco, estatico, grupo, encendido, alListo }: {
       const tiempo = s.clock.elapsedTime - inicio.current;
       encendido.current = estatico ? 1 : limitar((tiempo - 0.2) / 0.6, 0, 1);
       const paso = 1 - Math.exp(-Math.min(delta, 1 / 30) / 0.3);
+      const quieto = (performance.now() - ultimo.current) / 1000;
+      const activo = !estatico && (tiempo < 2 || quieto < 1.5) ? 1 : 0;
+      actividad.current += (activo - actividad.current) * (1 - Math.exp(-Math.min(delta, 1 / 30) / 0.35));
       if (!estatico) inclinacion.current.lerp(puntero.current, paso);
-      const flotar = estatico ? 0 : Math.sin(tiempo * 1.1) * 0.06;
+      const flotar = estatico ? 0 : Math.sin(tiempo * 1.1) * 0.06 * actividad.current;
+      if (actividad.current > 0.002 || encendido.current < 1) s.invalidate();
       g.position.set(0, CENTRO + flotar, 0);
       g.rotation.set(
         0.32 + inclinacion.current.y * 0.06,
@@ -345,7 +358,7 @@ export default function EscenaEstudio({ estatico, texto, contenido, alListo, alF
     <>
       <Canvas
         dpr={densidad}
-        frameloop={continuo || !estatico ? 'always' : 'demand'}
+        frameloop={continuo ? 'always' : 'demand'}
         camera={{ position: [0, 3, 7], fov: FOV, near: 0.1, far: 80 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         style={{ pointerEvents: 'none' }}
