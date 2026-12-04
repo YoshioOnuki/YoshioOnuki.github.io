@@ -1,5 +1,6 @@
 ---
-// Cabecera: marca, secciones (desde tablet) y Ajustes de movimiento. El sitio es solo oscuro.
+// Cabecera: marca, secciones (desde tablet) y Ajustes de movimiento y escena 3D.
+// El sitio es solo oscuro.
 import { NAVEGACION } from '../datos/secciones';
 ---
 
@@ -41,17 +42,34 @@ import { NAVEGACION } from '../datos/secciones';
       <label><input type="radio" name="movimiento" value="reducido" /> Reducido</label>
       <label><input type="radio" name="movimiento" value="completo" /> Completo</label>
     </fieldset>
+    <fieldset>
+      <legend>Escena 3D</legend>
+      <label><input type="radio" name="escena" value="sistema" /> Según el equipo</label>
+      <label><input type="radio" name="escena" value="activada" /> Activada</label>
+      <label><input type="radio" name="escena" value="desactivada" /> Desactivada</label>
+    </fieldset>
   </div>
 </header>
 
 <script>
-  import { alCambiar, cambiarMovimiento, movimientoElegido, type Movimiento } from '../scripts/preferencias';
+  import {
+    alCambiar,
+    cambiarEscena,
+    cambiarMovimiento,
+    escenaElegida,
+    movimientoElegido,
+    type Escena,
+    type Movimiento,
+  } from '../scripts/preferencias';
 
   const radios = (nombre: string) => document.querySelectorAll<HTMLInputElement>(`input[name="${nombre}"]`);
 
   function marcar() {
     radios('movimiento').forEach((radio) => (radio.checked = radio.value === movimientoElegido()));
+    radios('escena').forEach((radio) => (radio.checked = radio.value === escenaElegida()));
   }
+
+  radios('escena').forEach((radio) => radio.addEventListener('change', () => cambiarEscena(radio.value as Escena)));
 
   radios('movimiento').forEach((radio) =>
     radio.addEventListener('change', () => cambiarMovimiento(radio.value as Movimiento)),
@@ -186,6 +204,10 @@ import { NAVEGACION } from '../datos/secciones';
     gap: 0.125rem;
     padding: 0;
     border: 0;
+  }
+
+  .ajustes fieldset + fieldset {
+    margin-block-start: 1.25rem;
   }
 
   .ajustes legend {

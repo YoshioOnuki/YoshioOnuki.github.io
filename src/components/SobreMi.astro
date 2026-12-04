@@ -121,7 +121,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
 
 <script>
   import { SECCIONES } from '../datos/secciones';
-  import { cambiarMovimiento, movimientoCompleto } from '../scripts/preferencias';
+  import { cambiarEscena, cambiarMovimiento, movimientoCompleto } from '../scripts/preferencias';
 
   const terminal = document.querySelector<HTMLElement>('[data-terminal]')!;
   const tecleo = terminal.querySelector<HTMLElement>('[data-tecleo]')!;
@@ -168,6 +168,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
     ...SECCIONES.map(({ comando, nombre }) => `${comando.padEnd(22)}${nombre}`),
     `${'route:list'.padEnd(22)}Rutas del sitio`,
     `${'movimiento reducido'.padEnd(22)}Menos animaciones`,
+    `${'escena desactivada'.padEnd(22)}Apaga la escena 3D`,
     `${'limpiar'.padEnd(22)}Borra lo escrito`,
   ];
 
@@ -217,6 +218,13 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
         cambiarMovimiento(opcion);
         anotar(comando, [`Movimiento: ${opcion}.`]);
       } else anotar(comando, ['Opciones: movimiento reducido, movimiento completo o movimiento sistema.']);
+      return;
+    }
+    if (nombre === 'escena') {
+      if (opcion === 'activada' || opcion === 'desactivada' || opcion === 'sistema') {
+        cambiarEscena(opcion);
+        anotar(comando, [`Escena 3D: ${opcion}.`]);
+      } else anotar(comando, ['Opciones: escena activada, escena desactivada o escena sistema.']);
       return;
     }
     const seccion = SECCIONES.find((s) => s.comando === nombre);
