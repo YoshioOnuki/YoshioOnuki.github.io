@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const BASE = 'http://portafolio.local';
-const PAGINAS = ['/', '/404.html', '/laboratorio/escena/'];
+const PAGINAS = ['/', '/404.html', '/laboratorio/escena/', '/laboratorio/trama/'];
 const VISTAS = [
   { nombre: 'escritorio', viewport: { width: 1440, height: 900 } },
   { nombre: 'celular', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },

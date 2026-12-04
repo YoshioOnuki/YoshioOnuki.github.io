@@ -26,6 +26,7 @@ Requiere Node 22.23.4 o más reciente (ver `.nvmrc`).
 | `npm run peso` | Compara el JS de cada página con el presupuesto (después de `build`) |
 | `npm run accesibilidad` | Pasa axe por cada página a 1440 y 390 px (después de `build`; usa el Chrome instalado) |
 | `npm run tokens -- <ruta>` | Regenera los colores desde el tema oscuro de `scripts/svg/tema.mjs` del perfil |
+| `python3 scripts/kene.py <ruta> public/datos/trama.json` | Regenera el grafo de la trama desde `public/media/kene` del SIGA (pide numpy, scipy, scikit-image y Pillow) |
 
 La terminal muestra la actividad de GitHub, que se lee al compilar. En local hace falta un token; sin él, esas filas no aparecen:
 
@@ -44,11 +45,13 @@ src/
 ├── scripts/        preferencias.ts: el ajuste de movimiento
 ├── escena/         la isla 3D en React y sus shaders
 └── estilos/        tokens.css (generado) y base.css
-scripts/            tokens.mjs, peso.mjs y accesibilidad.mjs
-public/             favicon, íconos del stack y texturas
+scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene.py
+public/             favicon, íconos del stack, texturas y datos/trama.json
 ```
 
 `/laboratorio/escena/` es la prueba técnica de la escena 3D: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?diagnostico&continuo` dibuja sin parar para medir el rendimiento sostenido.
+
+`/laboratorio/trama/` dibuja el grafo de `public/datos/trama.json` y hace avanzar la corriente por dentro de la trama; al tocarla, sale desde ese punto. `scripts/kene.py` saca el esqueleto de las líneas del kené de laberinto, une las islas con vías y mide con Dijkstra la distancia de cada vértice al procesador.
 
 ## Flujo de trabajo
 
