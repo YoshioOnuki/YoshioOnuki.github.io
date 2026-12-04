@@ -37,6 +37,16 @@
     }
   }
 
+  // Si el teclado llega a un bloque que todavía no entró, aparece al instante:
+  // el foco tiene que verse completo desde el primer momento.
+  document.addEventListener('focusin', (evento) => {
+    const bloque = (evento.target as Element).closest<HTMLElement>('[data-entra]:not(.entro)');
+    if (!bloque) return;
+    bloque.style.transitionDuration = '0s';
+    bloque.classList.add('entro');
+    observador.unobserve(bloque);
+  });
+
   const posicion = (elemento: HTMLElement) => [...(elemento.parentElement?.children ?? [])].indexOf(elemento);
   preparar(bloques, posicion);
   preparar(tarjetas, (elemento) => posicion(elemento) % 3);
