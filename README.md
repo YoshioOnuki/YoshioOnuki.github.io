@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.1.0 publica el sitio completo en HTML, solo en modo oscuro; la escena 3D llega en las siguientes versiones. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.2.0 suma la escena 3D a la portada: la trama kené como circuito, encendida por el procesador. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
