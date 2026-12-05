@@ -11,7 +11,7 @@
 // El recorrido: los 52 pines son las últimas 52 semanas en GitHub y se encienden
 // al bajar, cada uno según las contribuciones de su semana; las líneas del kené
 // brillan en dorado alrededor del chip y el brillo se abre hasta cubrir el piso
-// en Contacto. Lo encendido ya no se apaga. La tecnología que se elige en Stack
+// en Contacto; al volver a subir, se recoge. La tecnología que se elige en Stack
 // queda grabada en la tapa.
 
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
@@ -302,7 +302,8 @@ function Procesador({ encendido, semanas, progreso }: { encendido: RefObject<num
 // El kené original como piso: la imagen del SIGA, sin redibujar, extendida bajo el
 // procesador, con el chip en su centro. Sus líneas (kene-lineas.png, sacadas de la
 // misma imagen con scripts/kene-lineas.py) brillan en dorado alrededor del chip, y
-// el brillo se abre al bajar por la página hasta cubrir todo el kené en Contacto.
+// el brillo se abre al bajar por la página hasta cubrir todo el kené en Contacto, y
+// se recoge al subir.
 // El brillo va encima de la sombra del chip: es luz, no se oscurece.
 function Piso({ progreso }: { progreso: RefObject<number> }) {
   const [kene, lineas] = useLoader(TextureLoader, ['/texturas/kene-original.jpg', '/texturas/kene-lineas.png']);
@@ -501,11 +502,11 @@ function Director({ marco, estatico, grupo, encendido, progreso, alListo }: {
     // En el celular el procesador se va con la portada.
     if (!m.lado && m.seguir) gl.domElement.style.opacity = String(1 - t);
 
-    // El recorrido de la página: 0 en la portada y 1 al final, en Contacto. Solo
-    // avanza, así que lo que se enciende al bajar queda encendido. Fuera de la
-    // página de inicio, o con movimiento reducido, todo está encendido desde el principio.
+    // El recorrido de la página: 0 en la portada y 1 al final, en Contacto. Sigue al
+    // scroll en los dos sentidos: al bajar se enciende y al subir se recoge. Fuera de
+    // la página de inicio, o con movimiento reducido, todo está encendido y quieto.
     const recorrido = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
-    progreso.current = estatico || !m.seguir ? 1 : Math.max(progreso.current ?? 0, limitar(desplazado / recorrido, 0, 1));
+    progreso.current = estatico || !m.seguir ? 1 : limitar(desplazado / recorrido, 0, 1);
 
     const g = grupo.current;
     if (g) {
