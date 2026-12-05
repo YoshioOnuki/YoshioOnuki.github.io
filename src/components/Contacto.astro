@@ -44,27 +44,33 @@ import { CORREO, REDES } from '../datos/proyectos';
 </section>
 
 <script>
-  const boton = document.querySelector<HTMLButtonElement>('[data-copiar]')!;
-  const texto = boton.querySelector<HTMLElement>('[data-copiar-texto]')!;
-  const estado = document.querySelector<HTMLElement>('[data-copiar-estado]')!;
-  let espera: number | undefined;
+  import { enCadaPagina } from '../scripts/pagina';
 
-  boton.addEventListener('click', async () => {
-    const correo = boton.dataset.copiar ?? '';
-    try {
-      await navigator.clipboard.writeText(correo);
-      boton.dataset.copiado = '';
-      texto.textContent = 'Correo copiado';
-      estado.textContent = 'Correo copiado.';
-      clearTimeout(espera);
-      espera = window.setTimeout(() => {
-        delete boton.dataset.copiado;
-        texto.textContent = 'Copiar correo';
-        estado.textContent = '';
-      }, 2000);
-    } catch {
-      estado.textContent = `No se pudo copiar. El correo es ${correo}.`;
-    }
+  enCadaPagina((fin) => {
+    const boton = document.querySelector<HTMLButtonElement>('[data-copiar]');
+    const texto = boton?.querySelector<HTMLElement>('[data-copiar-texto]');
+    const estado = document.querySelector<HTMLElement>('[data-copiar-estado]');
+    if (!boton || !texto || !estado) return;
+    let espera: number | undefined;
+    fin.addEventListener('abort', () => clearTimeout(espera));
+
+    boton.addEventListener('click', async () => {
+      const correo = boton.dataset.copiar ?? '';
+      try {
+        await navigator.clipboard.writeText(correo);
+        boton.dataset.copiado = '';
+        texto.textContent = 'Correo copiado';
+        estado.textContent = 'Correo copiado.';
+        clearTimeout(espera);
+        espera = window.setTimeout(() => {
+          delete boton.dataset.copiado;
+          texto.textContent = 'Copiar correo';
+          estado.textContent = '';
+        }, 2000);
+      } catch {
+        estado.textContent = `No se pudo copiar. El correo es ${correo}.`;
+      }
+    });
   });
 </script>
 

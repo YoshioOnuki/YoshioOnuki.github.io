@@ -126,111 +126,118 @@ const RUTAS = [['/', 'Portada'], ...SECCIONES.map(({ id, nombre }) => [`/#${id}`
   import { SECCIONES } from '../datos/secciones';
   import { irA } from '../scripts/desplazamiento';
   import { movimientoCompleto } from '../scripts/movimiento';
+  import { enCadaPagina } from '../scripts/pagina';
 
-  const terminal = document.querySelector<HTMLElement>('[data-terminal]')!;
-  const tecleo = terminal.querySelector<HTMLElement>('[data-tecleo]')!;
-  const formulario = terminal.querySelector<HTMLFormElement>('[data-formulario]')!;
-  const entrada = formulario.querySelector<HTMLInputElement>('input')!;
-  const registro = terminal.querySelector<HTMLElement>('[data-registro]')!;
+  // Se inicia en cada página; el tecleo de bienvenida, solo en la primera carga.
+  enCadaPagina((fin, primera) => {
+    const hallada = document.querySelector<HTMLElement>('[data-terminal]');
+    if (!hallada) return;
+    const terminal: HTMLElement = hallada;
+    const tecleo = terminal.querySelector<HTMLElement>('[data-tecleo]')!;
+    const formulario = terminal.querySelector<HTMLFormElement>('[data-formulario]')!;
+    const entrada = formulario.querySelector<HTMLInputElement>('input')!;
+    const registro = terminal.querySelector<HTMLElement>('[data-registro]')!;
 
-  // Tiempos del perfil: de 22 a 46 ms por tecla, una pausa breve en los espacios
-  // y la salida línea a línea. Todo dura menos de 5 s y corre una sola vez.
-  const espera = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+    // Tiempos del perfil: de 22 a 46 ms por tecla, una pausa breve en los espacios
+    // y la salida línea a línea. Todo dura menos de 5 s y corre una sola vez.
+    const espera = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
 
-  async function teclear() {
-    const texto = tecleo.dataset.tecleo ?? '';
-    let semilla = 7;
-    const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
-    tecleo.textContent = '';
-    terminal.classList.replace('terminal--esperando', 'terminal--escribiendo');
-    for (const letra of texto) {
-      await espera(22 + azar() * 24 + (letra === ' ' ? 15 : 0));
-      tecleo.textContent += letra;
+    async function teclear() {
+      const texto = tecleo.dataset.tecleo ?? '';
+      let semilla = 7;
+      const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+      tecleo.textContent = '';
+      terminal.classList.replace('terminal--esperando', 'terminal--escribiendo');
+      for (const letra of texto) {
+        await espera(22 + azar() * 24 + (letra === ' ' ? 15 : 0));
+        tecleo.textContent += letra;
+      }
+      await espera(200);
+      const lineas = terminal.querySelectorAll<HTMLElement>('[data-salida] .linea');
+      lineas.forEach((linea, i) => setTimeout(() => linea.classList.add('visible'), i * 40));
+      await espera(lineas.length * 40 + 150);
+      terminal.classList.remove('terminal--escribiendo');
     }
-    await espera(200);
-    const lineas = terminal.querySelectorAll<HTMLElement>('[data-salida] .linea');
-    lineas.forEach((linea, i) => setTimeout(() => linea.classList.add('visible'), i * 40));
-    await espera(lineas.length * 40 + 150);
-    terminal.classList.remove('terminal--escribiendo');
-  }
 
-  // Solo se teclea si la terminal todavía no está a la vista: así nadie ve
-  // el texto aparecer, borrarse y volver a escribirse.
-  if (movimientoCompleto() && 'IntersectionObserver' in window && terminal.getBoundingClientRect().top > innerHeight) {
-    terminal.classList.add('terminal--esperando');
-    const observador = new IntersectionObserver((entradas) => {
-      if (!entradas.some((e) => e.isIntersecting)) return;
-      observador.disconnect();
-      if (movimientoCompleto()) teclear();
-      else terminal.classList.remove('terminal--esperando');
-    }, { threshold: 0.35 });
-    observador.observe(terminal);
-  }
-
-  // Comandos
-  const AYUDA = [
-    ...SECCIONES.map(({ comando, nombre }) => `${comando.padEnd(22)}${nombre}`),
-    `${'route:list'.padEnd(22)}Rutas del sitio`,
-    `${'limpiar'.padEnd(22)}Borra lo escrito`,
-  ];
-
-  function anotar(comando: string, lineas: string[]) {
-    const bloque = document.createElement('div');
-    bloque.className = 'registro-bloque';
-    const eco = document.createElement('p');
-    eco.className = 'registro-eco';
-    eco.textContent = `$ ${comando}`;
-    bloque.append(eco);
-    for (const texto of lineas) {
-      const linea = document.createElement('p');
-      linea.textContent = texto;
-      bloque.append(linea);
+    // Solo se teclea si la terminal todavía no está a la vista: así nadie ve
+    // el texto aparecer, borrarse y volver a escribirse.
+    if (primera && movimientoCompleto() && 'IntersectionObserver' in window && terminal.getBoundingClientRect().top > innerHeight) {
+      terminal.classList.add('terminal--esperando');
+      const observador = new IntersectionObserver((entradas) => {
+        if (!entradas.some((e) => e.isIntersecting)) return;
+        observador.disconnect();
+        if (movimientoCompleto()) teclear();
+        else terminal.classList.remove('terminal--esperando');
+      }, { threshold: 0.35 });
+      observador.observe(terminal);
+      fin.addEventListener('abort', () => observador.disconnect());
     }
-    registro.append(bloque);
-    while (registro.children.length > 5) registro.firstElementChild?.remove();
-  }
 
-  function ir(id: string) {
-    const seccion = document.getElementById(id);
-    if (seccion) irA(seccion, 'reemplazar');
-  }
+    // Comandos
+    const AYUDA = [
+      ...SECCIONES.map(({ comando, nombre }) => `${comando.padEnd(22)}${nombre}`),
+      `${'route:list'.padEnd(22)}Rutas del sitio`,
+      `${'limpiar'.padEnd(22)}Borra lo escrito`,
+    ];
 
-  function ejecutar(escrito: string) {
-    const comando = escrito.trim().replace(/\s+/g, ' ').toLowerCase();
-    if (!comando) return;
-    const [nombre] = comando.replace(/^php artisan /, '').split(' ');
+    function anotar(comando: string, lineas: string[]) {
+      const bloque = document.createElement('div');
+      bloque.className = 'registro-bloque';
+      const eco = document.createElement('p');
+      eco.className = 'registro-eco';
+      eco.textContent = `$ ${comando}`;
+      bloque.append(eco);
+      for (const texto of lineas) {
+        const linea = document.createElement('p');
+        linea.textContent = texto;
+        bloque.append(linea);
+      }
+      registro.append(bloque);
+      while (registro.children.length > 5) registro.firstElementChild?.remove();
+    }
 
-    if (nombre === 'limpiar' || nombre === 'clear') {
-      registro.replaceChildren();
-      return;
+    function ir(id: string) {
+      const seccion = document.getElementById(id);
+      if (seccion) irA(seccion, 'reemplazar');
     }
-    if (nombre === 'ayuda' || nombre === 'help' || nombre === 'list') {
-      anotar(comando, AYUDA);
-      return;
-    }
-    if (nombre === 'route:list') {
-      const rutas: [string, string][] = JSON.parse(terminal.dataset.rutas ?? '[]');
-      anotar(comando, rutas.map(([ruta, nombre]) => ruta.padEnd(26) + nombre));
-      return;
-    }
-    const seccion = SECCIONES.find((s) => s.comando === nombre);
-    if (seccion) {
-      anotar(comando, [`Abriendo ${seccion.nombre}.`]);
-      ir(seccion.id);
-      return;
-    }
-    anotar(comando, [`No existe el comando «${nombre}». Con «ayuda» se ven los disponibles.`]);
-  }
 
-  formulario.addEventListener('submit', (evento) => {
-    evento.preventDefault();
-    ejecutar(entrada.value);
-    entrada.value = '';
+    function ejecutar(escrito: string) {
+      const comando = escrito.trim().replace(/\s+/g, ' ').toLowerCase();
+      if (!comando) return;
+      const [nombre] = comando.replace(/^php artisan /, '').split(' ');
+
+      if (nombre === 'limpiar' || nombre === 'clear') {
+        registro.replaceChildren();
+        return;
+      }
+      if (nombre === 'ayuda' || nombre === 'help' || nombre === 'list') {
+        anotar(comando, AYUDA);
+        return;
+      }
+      if (nombre === 'route:list') {
+        const rutas: [string, string][] = JSON.parse(terminal.dataset.rutas ?? '[]');
+        anotar(comando, rutas.map(([ruta, nombre]) => ruta.padEnd(26) + nombre));
+        return;
+      }
+      const seccion = SECCIONES.find((s) => s.comando === nombre);
+      if (seccion) {
+        anotar(comando, [`Abriendo ${seccion.nombre}.`]);
+        ir(seccion.id);
+        return;
+      }
+      anotar(comando, [`No existe el comando «${nombre}». Con «ayuda» se ven los disponibles.`]);
+    }
+
+    formulario.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      ejecutar(entrada.value);
+      entrada.value = '';
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-comando]').forEach((boton) =>
+      boton.addEventListener('click', () => ejecutar(boton.dataset.comando ?? '')),
+    );
   });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-comando]').forEach((boton) =>
-    boton.addEventListener('click', () => ejecutar(boton.dataset.comando ?? '')),
-  );
 </script>
 
 <style>

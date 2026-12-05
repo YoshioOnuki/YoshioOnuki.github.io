@@ -5,14 +5,16 @@
 
 const raiz = document.documentElement;
 const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+const aplicar = () => (raiz.dataset.movimiento = reducido.matches ? 'reducido' : 'completo');
 
 // Primero se actualiza el atributo; después corren los avisos de alCambiar.
-reducido.addEventListener('change', () => {
-  raiz.dataset.movimiento = reducido.matches ? 'reducido' : 'completo';
-});
+reducido.addEventListener('change', aplicar);
+// Al navegar, el enrutador cambia los atributos de <html> por los de la página
+// nueva, que no traen este: se vuelve a poner antes de que se pinte.
+document.addEventListener('astro:after-swap', aplicar);
 
 export const movimientoCompleto = () => raiz.dataset.movimiento !== 'reducido';
 
-export function alCambiar(funcion: () => void) {
-  reducido.addEventListener('change', funcion);
+export function alCambiar(funcion: () => void, fin?: AbortSignal) {
+  reducido.addEventListener('change', funcion, { signal: fin });
 }
