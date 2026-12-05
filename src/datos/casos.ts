@@ -456,12 +456,36 @@ export const CASOS: Caso[] = [
       { pieza: 'Interfaz', detalle: 'Metronic sobre Bootstrap 5.3' },
       { pieza: 'Documentos', detalle: 'dompdf, Laravel Excel y QR' },
     ],
-    notaPantallas: 'La pantalla de acceso de SARA, con los módulos del sistema; no muestra datos de nadie.',
     pantallas: [
       {
         archivo: 'acceso',
         alt: 'Pantalla de acceso de SARA: a la izquierda, el formulario de usuario y contraseña; a la derecha, la portada de la universidad y los módulos del sistema: Admisión, CEPRE, Caja, Comedor y Recursos humanos.',
         leyenda: 'La pantalla de acceso, con los módulos del sistema.',
+      },
+      {
+        archivo: 'modulos',
+        alt: 'Lista de módulos en Seguridad: Comedor, Caja, CEPRE, Admisión, Organización, Configuración y Seguridad, cada uno con su descripción y su ícono.',
+        leyenda: 'Los módulos del sistema, cada uno con su menú y sus permisos.',
+      },
+      {
+        archivo: 'roles',
+        alt: 'Lista de roles: control de ingreso de Admisión y de CEPRE, administración de CEPRE y del comedor, nutricionista, cajero y otros, con su fecha de creación y su estado.',
+        leyenda: 'Los roles reúnen permisos por módulo, menú y acción.',
+      },
+      {
+        archivo: 'montos',
+        alt: 'Montos de inscripción de Admisión por concepto y modalidad: víctimas del terrorismo, servicio militar, persona con discapacidad y deportistas calificados, con montos inventados.',
+        leyenda: 'Admisión fija el monto de inscripción de cada modalidad.',
+      },
+      {
+        archivo: 'arqueos',
+        alt: 'Historial de arqueos de caja: código, cajero, fecha, total del arqueo, total de ingresos, faltante, sobrante y verificación, con datos inventados.',
+        leyenda: 'El historial de arqueos de caja, con faltantes y sobrantes.',
+      },
+      {
+        archivo: 'menu-semanal',
+        alt: 'Menú semanal del comedor: menús por sede con su fecha de inicio y de fin, uno activo y los anteriores cesados, junto a las pestañas de platillos e ingredientes.',
+        leyenda: 'El comedor arma su menú de cada semana.',
       },
     ],
   },
