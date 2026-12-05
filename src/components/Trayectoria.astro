@@ -43,39 +43,42 @@ const periodo = (desde: number, hasta?: number) =>
 
 <script>
   import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
+  import { enCadaPagina } from '../scripts/pagina';
 
-  const lista = document.querySelector<HTMLElement>('[data-cargos]');
-  const cargos = lista ? [...lista.querySelectorAll<HTMLElement>(':scope > li')] : [];
-  // Lo más abajo que llegó la línea, en la página: lo encendido queda encendido.
-  let alcance = -Infinity;
-  let pendiente = 0;
+  enCadaPagina((fin) => {
+    const lista = document.querySelector<HTMLElement>('[data-cargos]');
+    const cargos = lista ? [...lista.querySelectorAll<HTMLElement>(':scope > li')] : [];
+    if (!cargos.length) return;
+    // Lo más abajo que llegó la línea, en la página: lo encendido queda encendido.
+    let alcance = -Infinity;
+    let pendiente = 0;
 
-  function nodo(cargo: HTMLElement) {
-    const caja = cargo.getBoundingClientRect();
-    return caja.top + scrollY + parseFloat(getComputedStyle(cargo, '::before').top) + 6;
-  }
+    function nodo(cargo: HTMLElement) {
+      const caja = cargo.getBoundingClientRect();
+      return caja.top + scrollY + parseFloat(getComputedStyle(cargo, '::before').top) + 6;
+    }
 
-  function pintar() {
-    pendiente = 0;
-    const completa = !movimientoCompleto();
-    alcance = completa ? Infinity : Math.max(alcance, scrollY + innerHeight * 0.62);
-    const nodos = cargos.map(nodo);
-    cargos.forEach((cargo, i) => {
-      cargo.classList.toggle('alcanzado', alcance >= nodos[i]);
-      if (i + 1 < cargos.length) {
-        const lleno = Math.min(Math.max((alcance - nodos[i]) / (nodos[i + 1] - nodos[i]), 0), 1);
-        cargo.style.setProperty('--lleno', String(lleno));
-      }
-    });
-  }
+    function pintar() {
+      pendiente = 0;
+      const completa = !movimientoCompleto();
+      alcance = completa ? Infinity : Math.max(alcance, scrollY + innerHeight * 0.62);
+      const nodos = cargos.map(nodo);
+      cargos.forEach((cargo, i) => {
+        cargo.classList.toggle('alcanzado', alcance >= nodos[i]);
+        if (i + 1 < cargos.length) {
+          const lleno = Math.min(Math.max((alcance - nodos[i]) / (nodos[i + 1] - nodos[i]), 0), 1);
+          cargo.style.setProperty('--lleno', String(lleno));
+        }
+      });
+    }
 
-  const pedir = () => (pendiente ||= requestAnimationFrame(pintar));
-  if (cargos.length) {
+    const pedir = () => (pendiente ||= requestAnimationFrame(pintar));
     pintar();
-    addEventListener('scroll', pedir, { passive: true });
-    addEventListener('resize', pedir);
-    alCambiar(pedir);
-  }
+    addEventListener('scroll', pedir, { passive: true, signal: fin });
+    addEventListener('resize', pedir, { signal: fin });
+    alCambiar(pedir, fin);
+    fin.addEventListener('abort', () => cancelAnimationFrame(pendiente));
+  });
 </script>
 
 <style>

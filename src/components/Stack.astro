@@ -85,30 +85,37 @@ const enProyectos = (n: number) => `${n} ${n === 1 ? 'proyecto' : 'proyectos'}`;
 </section>
 
 <script>
+  import { enCadaPagina } from '../scripts/pagina';
+
   // Una tecnología a la vez: muestra sus proyectos, los marca en Proyectos, lo
   // anuncia y le pasa la marca al procesador. Elegirla otra vez la suelta.
-  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-tecnologia]')];
-  const anuncio = document.querySelector<HTMLElement>('[data-anuncio]')!;
-  const tarjetas = [...document.querySelectorAll<HTMLElement>('.proyecto[id]')];
-  const plural = new Intl.PluralRules('es');
+  enCadaPagina((_fin, primera) => {
+    const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-tecnologia]')];
+    const anuncio = document.querySelector<HTMLElement>('[data-anuncio]');
+    if (!botones.length || !anuncio) return;
+    const tarjetas = [...document.querySelectorAll<HTMLElement>('.proyecto[id]')];
+    const plural = new Intl.PluralRules('es');
 
-  function elegir(elegido: HTMLButtonElement | null) {
-    for (const boton of botones) {
-      const activo = boton === elegido;
-      boton.setAttribute('aria-pressed', String(activo));
-      const lista = document.getElementById(boton.getAttribute('aria-controls') ?? '');
-      if (lista) lista.hidden = !activo;
+    function elegir(elegido: HTMLButtonElement | null) {
+      for (const boton of botones) {
+        const activo = boton === elegido;
+        boton.setAttribute('aria-pressed', String(activo));
+        const lista = document.getElementById(boton.getAttribute('aria-controls') ?? '');
+        if (lista) lista.hidden = !activo;
+      }
+      const ids = elegido?.dataset.proyectos?.split(' ') ?? [];
+      for (const tarjeta of tarjetas) tarjeta.toggleAttribute('data-resaltado', ids.includes(tarjeta.id));
+      const nombre = elegido?.dataset.tecnologia;
+      anuncio!.textContent = nombre ? `${nombre}: ${ids.length} ${plural.select(ids.length) === 'one' ? 'proyecto' : 'proyectos'}` : '';
+      dispatchEvent(new CustomEvent('tecnologia', { detail: nombre ? { nombre, proyectos: ids.length } : null }));
     }
-    const ids = elegido?.dataset.proyectos?.split(' ') ?? [];
-    for (const tarjeta of tarjetas) tarjeta.toggleAttribute('data-resaltado', ids.includes(tarjeta.id));
-    const nombre = elegido?.dataset.tecnologia;
-    anuncio.textContent = nombre ? `${nombre}: ${ids.length} ${plural.select(ids.length) === 'one' ? 'proyecto' : 'proyectos'}` : '';
-    dispatchEvent(new CustomEvent('tecnologia', { detail: nombre ? { nombre, proyectos: ids.length } : null }));
-  }
 
-  for (const boton of botones) {
-    boton.addEventListener('click', () => elegir(boton.getAttribute('aria-pressed') === 'true' ? null : boton));
-  }
+    for (const boton of botones) {
+      boton.addEventListener('click', () => elegir(boton.getAttribute('aria-pressed') === 'true' ? null : boton));
+    }
+    // Al volver a la portada nada está elegido: la tapa del procesador se limpia.
+    if (!primera) dispatchEvent(new CustomEvent('tecnologia', { detail: null }));
+  });
 </script>
 
 <style>
