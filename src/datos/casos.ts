@@ -14,7 +14,15 @@ export type Pantalla = {
   leyenda: string;
 };
 
-export type Modulo = { nombre: string; funciones: string[]; perfiles?: string; enDesarrollo?: boolean };
+export type Modulo = {
+  nombre: string;
+  funciones: string[];
+  perfiles?: string;
+  /** Los módulos que todavía no están en producción. */
+  estado?: 'En desarrollo' | 'En diseño';
+  /** Una línea en lugar de las funciones, para un módulo que aún no tiene pantallas. */
+  nota?: string;
+};
 
 export type Pieza = {
   nombre: string;
@@ -44,6 +52,8 @@ export type Caso = {
   };
   stack: { pieza: string; detalle: string }[];
   pantallas: Pantalla[];
+  /** La frase sobre las capturas, si no es «Capturas de <nombre> con datos inventados». */
+  notaPantallas?: string;
 };
 
 export const CASOS: Caso[] = [
@@ -373,7 +383,13 @@ export const CASOS: Caso[] = [
           'Asistencia, en diseño',
         ],
         perfiles: 'especialistas y jefatura de recursos humanos',
-        enDesarrollo: true,
+        estado: 'En desarrollo',
+      },
+      {
+        nombre: 'Bienestar universitario',
+        funciones: [],
+        estado: 'En diseño',
+        nota: 'En análisis y diseño; todavía no tiene pantallas.',
       },
     ],
     integraciones: [
@@ -440,7 +456,14 @@ export const CASOS: Caso[] = [
       { pieza: 'Interfaz', detalle: 'Metronic sobre Bootstrap 5.3' },
       { pieza: 'Documentos', detalle: 'dompdf, Laravel Excel y QR' },
     ],
-    pantallas: [],
+    notaPantallas: 'La pantalla de acceso de SARA, con los módulos del sistema; no muestra datos de nadie.',
+    pantallas: [
+      {
+        archivo: 'acceso',
+        alt: 'Pantalla de acceso de SARA: a la izquierda, el formulario de usuario y contraseña; a la derecha, la portada de la universidad y los módulos del sistema: Admisión, CEPRE, Caja, Comedor y Recursos humanos.',
+        leyenda: 'La pantalla de acceso, con los módulos del sistema.',
+      },
+    ],
   },
 ];
 

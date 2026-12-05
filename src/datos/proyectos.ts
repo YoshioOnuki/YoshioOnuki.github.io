@@ -10,6 +10,8 @@ export type Proyecto = {
   origen: string;
   descripcion: string;
   stack: string[];
+  /** Lo que el proyecto usa y su tarjeta no nombra (según su código y su configuración): cuenta en Stack. */
+  tambien?: string[];
   estado?: { texto: string; tono: 'exito' | 'aviso' };
   /** Sin enlace mientras el sitio no esté en línea; entonces se lee la nota. */
   enlace?: string;
@@ -25,6 +27,7 @@ export const PROYECTOS: Proyecto[] = [
     descripcion:
       'Gestión académica de la universidad: matrícula, notas, horarios, sílabos y evaluación docente. Despliegue automático con Docker y Dokploy.',
     stack: ['Laravel 7', 'Vue 2', 'MariaDB', 'Redis', 'Docker'],
+    tambien: ['Bootstrap', 'GitHub Actions'],
     estado: { texto: 'En producción', tono: 'exito' },
     enlace: 'https://siga.unia.edu.pe',
     icono: 'universidad',
@@ -36,6 +39,7 @@ export const PROYECTOS: Proyecto[] = [
     descripcion:
       'ERP universitario: admisión, CEPRE, gestión académica, caja, comedor y recursos humanos, cada uno con su base de datos. Despliegue automático.',
     stack: ['Laravel 12', 'Livewire 3', 'PHP 8.2', 'MariaDB'],
+    tambien: ['Bootstrap', 'Docker'],
     estado: { texto: 'En producción', tono: 'exito' },
     enlace: 'https://sara.unia.edu.pe',
     icono: 'datos',
@@ -47,6 +51,7 @@ export const PROYECTOS: Proyecto[] = [
     descripcion:
       'Facturación electrónica con SUNAT, proyectos de obra, logística y almacén para una empresa de ingeniería, con portal para sus clientes.',
     stack: ['Laravel 13', 'React', 'Inertia', 'Tailwind 4'],
+    tambien: ['MySQL'],
     estado: { texto: 'En desarrollo', tono: 'aviso' },
     // jningenieriascrl.com todavía es un dominio estacionado.
     nota: 'Sitio en preparación',
@@ -59,6 +64,7 @@ export const PROYECTOS: Proyecto[] = [
     descripcion:
       'Aulas virtuales por curso para la Escuela de Posgrado de la UNU: sílabo, recursos, foros, asistencia, trabajos y enlaces de clase.',
     stack: ['Laravel 11', 'Livewire 3', 'PHP 8.3'],
+    tambien: ['MySQL'],
     enlace: 'https://github.com/YoshioOnuki/aula-virtual',
     icono: 'libro',
   },
@@ -89,6 +95,7 @@ export const PROYECTOS: Proyecto[] = [
     descripcion:
       'Asesoría turística a pie desde estaciones de tren: zonas y rutas en un mapa, clima, horarios y precios del tren, e informe en PDF.',
     stack: ['Laravel 13', 'Livewire 4', 'Flux', 'Tailwind 4'],
+    tambien: ['MySQL'],
     enlace: 'https://github.com/YoshioOnuki/turismoapp',
     icono: 'mapa',
   },
