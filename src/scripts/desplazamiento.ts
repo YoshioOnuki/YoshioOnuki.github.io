@@ -30,7 +30,7 @@ function detener() {
 }
 
 /**
- * Lleva a la sección y, al llegar, pone el foco en su título: el teclado y los
+ * Lleva a la sección (o a la tarjeta) y, al llegar, pone el foco en su título: el teclado y los
  * lectores de pantalla siguen desde ahí. Los enlaces agregan la dirección al
  * historial, como cualquier enlace; la terminal la reemplaza.
  */
@@ -41,7 +41,7 @@ export function irA(seccion: HTMLElement, historial: 'agregar' | 'reemplazar' = 
     if (historial === 'agregar') history.pushState(null, '', direccion);
     else history.replaceState(null, '', direccion);
   }
-  const enfocar = () => seccion.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  const enfocar = () => seccion.querySelector<HTMLElement>('h2, h3')?.focus({ preventScroll: true });
   const desde = scrollY;
   const distancia = Math.abs(destino(seccion) - desde);
   if (!movimientoCompleto() || distancia < 1) {

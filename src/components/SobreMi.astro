@@ -43,27 +43,15 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
       <h2 id="titulo-sobre-mi" class="titulo-seccion" tabindex="-1">Sobre mí</h2>
     </div>
 
-    <div class="sobre-mi-intro">
-      <div class="sobre-mi-texto">
-        <p>
-          Soy bachiller en Ingeniería de Sistemas y desarrollador web full stack, con más de 5 años de experiencia en sistemas web
-          con PHP, Laravel, Livewire y MySQL para universidades públicas y empresas.
-        </p>
-        <p>
-          En la Universidad Nacional Intercultural de la Amazonía, en Pucallpa (Perú), implemento con el equipo de desarrollo el
-          SARA y administro el SIGA NBB, al que incorporo mejoras continuas.
-        </p>
-      </div>
-      <figure class="kene">
-        <img
-          src="/texturas/kene-original.jpg"
-          width="548"
-          height="575"
-          loading="lazy"
-          decoding="async"
-          alt="Kené shipibo-konibo: una retícula de líneas negras con motivos rojos, morados, verdes y amarillos sobre fondo claro."
-        />
-      </figure>
+    <div class="sobre-mi-texto">
+      <p>
+        Soy bachiller en Ingeniería de Sistemas y desarrollador web full stack, con más de 5 años de experiencia en sistemas web
+        con PHP, Laravel, Livewire y MySQL para universidades públicas y empresas.
+      </p>
+      <p>
+        En la Universidad Nacional Intercultural de la Amazonía, en Pucallpa (Perú), implemento con el equipo de desarrollo el
+        SARA y administro el SIGA NBB, al que incorporo mejoras continuas.
+      </p>
     </div>
 
     <figure class="terminal" data-terminal aria-label="Terminal">
@@ -251,34 +239,11 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
     margin-block-end: 0;
   }
 
-  /* El texto y, a su lado, el kené original: una pieza chica. */
-  .sobre-mi-intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 2rem 3rem;
-  }
-
   .sobre-mi-texto {
-    flex: 999 1 24rem;
     display: grid;
     gap: 1rem;
     max-width: 65ch;
     text-wrap: pretty;
-  }
-
-  .kene {
-    flex: 1 1 10rem;
-    max-width: 13rem;
-    margin: 0;
-  }
-
-  .kene img {
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    outline: 1px solid oklch(1 0 0 / 0.1);
-    outline-offset: -1px;
   }
 
   .terminal {
