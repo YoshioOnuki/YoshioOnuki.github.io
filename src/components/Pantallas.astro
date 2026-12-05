@@ -21,15 +21,23 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
   <div class="contenedor">
     <div class="seccion-cabeza">
       <h2 id="titulo-pantallas" class="titulo-seccion">Pantallas</h2>
-      <p class="intro-seccion">Capturas de {nombre} con datos inventados.</p>
+      <p class="intro-seccion">{caso.notaPantallas ?? `Capturas de ${nombre} con datos inventados.`}</p>
     </div>
   </div>
 
   <div class="pared" data-pared>
-    <div class="pared-cinta" role="region" aria-roledescription="carrusel" aria-label={`Pantallas de ${nombre}`} tabindex="0" data-cinta>
+    <div
+      class="pared-cinta"
+      data-cinta
+      {...(total > 1 ? { role: 'region', 'aria-roledescription': 'carrusel', 'aria-label': `Pantallas de ${nombre}`, tabindex: '0' } : {})}
+    >
       {
         caso.pantallas.map((pantalla, i) => (
-          <div class="pared-pantalla" role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${total}`} style={`--i: ${i}`}>
+          <div
+            class="pared-pantalla"
+            style={`--i: ${i}`}
+            {...(total > 1 ? { role: 'group', 'aria-roledescription': 'diapositiva', 'aria-label': `${i + 1} de ${total}` } : {})}
+          >
             <figure>
               <img
                 src={ruta(pantalla.archivo, 1600)}
@@ -50,6 +58,8 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
     </div>
   </div>
 
+  {
+    total > 1 && (
   <div class="contenedor pared-controles">
     <button type="button" class="boton boton-secundario" data-anterior>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
@@ -61,6 +71,8 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
     </button>
   </div>
+    )
+  }
 </section>
 
 <script>
@@ -70,6 +82,8 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
     const pared = seccion.querySelector<HTMLElement>('[data-pared]')!;
     const cinta = seccion.querySelector<HTMLElement>('[data-cinta]')!;
     const pantallas = [...cinta.children] as HTMLElement[];
+    // Con una sola captura no hay pared ni controles: queda la imagen con su leyenda.
+    if (pantallas.length < 2) continue;
     const posicion = seccion.querySelector<HTMLElement>('[data-posicion]')!;
     const anterior = seccion.querySelector<HTMLButtonElement>('[data-anterior]')!;
     const siguiente = seccion.querySelector<HTMLButtonElement>('[data-siguiente]')!;
