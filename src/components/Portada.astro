@@ -61,10 +61,19 @@
     }
   }
 
-  /* La imagen se pide solo aquí: con escena, el navegador no la descarga. */
+  /* El póster es la misma escena quieta, como queda en el celular (el chip arriba) o
+     en escritorio (a la derecha del texto), así nunca choca con el nombre. La imagen
+     se pide solo aquí: con escena, el navegador no la descarga. */
   :global(:root.sin-escena) .portada::before {
-    background: url('/posteres/estudio.jpg') 62% 50% / cover no-repeat;
+    background: url('/posteres/estudio-celular.jpg') 50% 0 / cover no-repeat;
     opacity: 1;
+  }
+
+  @media (min-width: 64rem) {
+    :global(:root.sin-escena) .portada::before {
+      background-image: url('/posteres/estudio.jpg');
+      background-position: 100% 50%;
+    }
   }
 
   /* Cada línea mide lo que su texto: la escena se acomoda a ese ancho. */
