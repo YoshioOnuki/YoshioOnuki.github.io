@@ -4,6 +4,8 @@
 // el tecleo es decorativo y, con movimiento reducido o sin JavaScript, se ve
 // el resultado final.
 import { actividad } from '../datos/github';
+import { SECCIONES } from '../datos/secciones';
+import { RUTAS_CASOS } from '../datos/casos';
 
 const github = await actividad();
 
@@ -34,6 +36,7 @@ if (github) {
 }
 
 const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
+const RUTAS = [['/', 'Portada'], ...SECCIONES.map(({ id, nombre }) => [`/#${id}`, nombre]), ...RUTAS_CASOS.map(({ ruta, nombre }) => [ruta, nombre])];
 ---
 
 <section id="sobre-mi" class="seccion" aria-labelledby="titulo-sobre-mi">
@@ -54,7 +57,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
       </p>
     </div>
 
-    <figure class="terminal" data-terminal aria-label="Terminal">
+    <figure class="terminal" data-terminal data-rutas={JSON.stringify(RUTAS)} aria-label="Terminal">
       <div class="terminal-barra">
         <span class="terminal-puntos" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="terminal-titulo" aria-hidden="true">yoshio@pucallpa: ~</span>
@@ -206,7 +209,8 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
       return;
     }
     if (nombre === 'route:list') {
-      anotar(comando, ['/'.padEnd(22) + 'Portada', ...SECCIONES.map(({ id, nombre: n }) => `/#${id}`.padEnd(22) + n)]);
+      const rutas: [string, string][] = JSON.parse(terminal.dataset.rutas ?? '[]');
+      anotar(comando, rutas.map(([ruta, nombre]) => ruta.padEnd(26) + nombre));
       return;
     }
     const seccion = SECCIONES.find((s) => s.comando === nombre);

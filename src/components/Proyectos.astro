@@ -2,6 +2,7 @@
 // Proyectos: los siete del perfil, con los dos sistemas en producción de la UNIA primero.
 import Icono from './Icono.astro';
 import { PROYECTOS, destino } from '../datos/proyectos';
+import { casoDe } from '../datos/casos';
 
 // Que una tecnología no se parta entre dos líneas («PHP» arriba y «8.3» abajo).
 const tecnologias = (stack: string[]) => stack.map((t) => t.replaceAll(' ', '\u00a0')).join(', ');
@@ -46,6 +47,15 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
                 <span class="visualmente-oculto">Tecnologías: </span>
                 {tecnologias(proyecto.stack)}
               </p>
+
+              {casoDe(proyecto.id) && (
+                <a class="proyecto-caso" href={`/proyectos/${casoDe(proyecto.id)!.slug}/`}>
+                  Ver el caso<span class="visualmente-oculto"> de {proyecto.nombre}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              )}
 
               <p class="proyecto-enlace">
                 {proyecto.enlace ? (
@@ -170,6 +180,32 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
     color: var(--color-texto-tenue);
     font-size: 0.875rem;
     line-height: 1.5;
+  }
+
+  .proyecto-caso {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    justify-self: start;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .proyecto-caso svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (hover: hover) {
+    .proyecto-caso:hover {
+      text-decoration: underline;
+    }
   }
 
   .proyecto-enlace {
