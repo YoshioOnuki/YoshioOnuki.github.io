@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.5.0 suma el desplazamiento suave: los enlaces del menú, de la portada y del pie, y los comandos de la terminal, se deslizan hasta cada sección. La escena sigue siendo el procesador de estudio, de cerámica con pines dorados, que acompaña el scroll, y el kené original aparece sin redibujar. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.6.0 completa la coreografía de la escena: el kené original es el piso del procesador y sus líneas brillan en dorado, los 52 pines son las últimas 52 semanas en GitHub y se encienden al bajar, y en Stack cada tecnología muestra los proyectos donde se usó. El menú se desliza hasta cada sección. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
