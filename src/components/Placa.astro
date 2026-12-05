@@ -10,6 +10,7 @@ import { actividad } from '../datos/github';
 const semanas = (await actividad())?.semanas;
 ---
 
+<div class="placa-relleno" aria-hidden="true"></div>
 <div class="placa" data-placa data-semanas={semanas?.join(',')} aria-hidden="true"></div>
 
 <script>
@@ -56,10 +57,11 @@ const semanas = (await actividad())?.semanas;
     });
   }
 
-  // Después de la primera pintura, cuando el navegador está libre.
+  // Después de la primera pintura, cuando el navegador está libre, sin esperar más
+  // de medio segundo: mientras tanto se ve el relleno con el piso de la escena.
   const arrancar = () => void aplicar();
-  if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 2500 });
-  else setTimeout(arrancar, 400);
+  if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 500 });
+  else setTimeout(arrancar, 200);
   alCambiar(() => void aplicar());
 </script>
 
@@ -75,6 +77,33 @@ const semanas = (await actividad())?.semanas;
 
   :global(:root.con-escena) .placa {
     opacity: 1;
+  }
+
+  /* El fondo desde la primera pintura: un degradado con el piso del primer cuadro de
+     la escena (colores medidos en él), para que la página no arranque negra. Se va
+     cuando la escena terminó de aparecer encima, o si no hay escena. */
+  .placa-relleno {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, #010409, #070c13 10%, #0d131d 22%, #10161f 32%, #0c111a 50%, #090e15 75%, #080c13);
+    transition:
+      opacity 150ms linear 300ms,
+      visibility 0s linear 450ms;
+  }
+
+  @media (min-width: 64rem) {
+    .placa-relleno {
+      background:
+        linear-gradient(to left, rgb(1 4 9 / 0.6), transparent 35%),
+        linear-gradient(to bottom, #010409 22%, #0c121c 30%, #182232 42%, #1b2638 50%, #172131 68%, #121a27 88%, #101723);
+    }
+  }
+
+  :global(:root:is(.con-escena, .sin-escena)) .placa-relleno {
+    opacity: 0;
+    visibility: hidden;
   }
 
   /* En escritorio, cada sección deja libre la columna de la derecha para el procesador. */
