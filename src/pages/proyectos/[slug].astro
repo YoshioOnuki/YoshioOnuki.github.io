@@ -1,0 +1,269 @@
+---
+// Página de caso de un proyecto: ficha, contexto, qué hice, decisiones técnicas,
+// resultados y pantallas. Las rutas salen de datos/casos.ts.
+import Base from '../../layouts/Base.astro';
+import Entradas from '../../components/Entradas.astro';
+import Pantallas from '../../components/Pantallas.astro';
+import { CASOS, type Caso } from '../../datos/casos';
+import { PROYECTOS, destino } from '../../datos/proyectos';
+
+export function getStaticPaths() {
+  return CASOS.map((caso) => ({ params: { slug: caso.slug }, props: { caso } }));
+}
+
+const { caso } = Astro.props as { caso: Caso };
+const proyecto = PROYECTOS.find(({ id }) => id === caso.proyecto)!;
+---
+
+<Base titulo={`${proyecto.nombre} - Yoshio Onuki Navas`} descripcion={caso.resumen}>
+  <section class="caso-cabeza" aria-labelledby="titulo-caso">
+    <div class="contenedor">
+      <nav class="ruta" aria-label="Ruta">
+        <ol>
+          <li><a href="/#proyectos">Proyectos</a></li>
+          <li aria-current="page">{proyecto.nombre}</li>
+        </ol>
+      </nav>
+      <p class="etiqueta-seccion" aria-hidden="true">php artisan proyecto {caso.slug}</p>
+      <h1 id="titulo-caso" class="caso-titulo">{proyecto.nombre}</h1>
+      <p class="caso-resumen">{caso.resumen}</p>
+      <dl class="ficha">
+        <div>
+          <dt>Origen</dt>
+          <dd>{proyecto.origen}</dd>
+        </div>
+        {
+          proyecto.estado && (
+            <div>
+              <dt>Estado</dt>
+              <dd class={`estado estado-${proyecto.estado.tono}`}>
+                <span class="estado-punto" aria-hidden="true" />
+                {proyecto.estado.texto}
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Stack</dt>
+          <dd class="mono">{proyecto.stack.join(', ')}</dd>
+        </div>
+        {
+          proyecto.enlace && (
+            <div>
+              <dt>Sitio</dt>
+              <dd>
+                <a href={proyecto.enlace}>{destino(proyecto.enlace)}</a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-contexto">
+    <div class="contenedor">
+      <h2 id="titulo-contexto" class="titulo-seccion">Contexto</h2>
+      <div class="prosa">{caso.contexto.map((parrafo) => <p>{parrafo}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-aportes">
+    <div class="contenedor">
+      <h2 id="titulo-aportes" class="titulo-seccion">Qué hice</h2>
+      <ul class="aportes">
+        {
+          caso.aportes.map(({ titulo, texto }) => (
+            <li>
+              <h3>{titulo}</h3>
+              <p>{texto}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-decisiones">
+    <div class="contenedor">
+      <h2 id="titulo-decisiones" class="titulo-seccion">Decisiones técnicas</h2>
+      <ul class="lista">{caso.decisiones.map((decision) => <li>{decision}</li>)}</ul>
+    </div>
+  </section>
+
+  {
+    caso.resultados.length > 0 && (
+      <section class="seccion" aria-labelledby="titulo-resultados">
+        <div class="contenedor">
+          <h2 id="titulo-resultados" class="titulo-seccion">Resultados</h2>
+          <ul class="lista">{caso.resultados.map((resultado) => <li>{resultado}</li>)}</ul>
+        </div>
+      </section>
+    )
+  }
+
+  {caso.pantallas.length > 0 && <Pantallas caso={caso} nombre={proyecto.nombre} />}
+
+  <section class="seccion caso-pie" aria-label="Más proyectos">
+    <div class="contenedor">
+      <a class="boton boton-secundario" href="/#proyectos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
+        Volver a Proyectos
+      </a>
+    </div>
+  </section>
+
+  <Entradas />
+</Base>
+
+<style>
+  /* La primera pantalla no entra animada, como la portada del inicio. */
+  .caso-cabeza {
+    padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .caso-cabeza .contenedor {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .ruta ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    color: var(--color-texto-tenue);
+  }
+
+  .ruta li + li::before {
+    content: '/';
+    margin-inline-end: 0.5rem;
+  }
+
+  .ruta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .ruta li[aria-current] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .caso-titulo {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .caso-resumen {
+    max-width: 60ch;
+    color: var(--color-texto-tenue);
+    font-size: 1.125rem;
+    text-wrap: pretty;
+  }
+
+  .ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-block-start: 1rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--color-borde);
+  }
+
+  .ficha dt {
+    color: var(--color-texto-tenue);
+    font-size: 0.875rem;
+  }
+
+  .ficha dd {
+    margin: 0;
+  }
+
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .estado-punto {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .estado-exito {
+    color: var(--color-exito);
+  }
+
+  .estado-aviso {
+    color: var(--color-aviso);
+  }
+
+  .prosa {
+    display: grid;
+    gap: 1rem;
+    max-width: 65ch;
+    margin-block-start: 1.5rem;
+    text-wrap: pretty;
+  }
+
+  .aportes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .aportes li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 12px;
+    background: var(--color-superficie);
+  }
+
+  .aportes h3 {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  .aportes p {
+    color: var(--color-texto-tenue);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  .lista {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 65ch;
+    margin: 1.5rem 0 0;
+    padding-inline-start: 1.25rem;
+    text-wrap: pretty;
+  }
+
+  .lista li::marker {
+    color: var(--color-acento);
+  }
+
+  .caso-pie svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

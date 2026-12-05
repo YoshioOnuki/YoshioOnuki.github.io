@@ -1,0 +1,301 @@
+---
+// Pantallas de un proyecto. En escritorio son una pared curva, un tramo de cilindro
+// que envuelve a quien mira: se recorre con «Anterior» y «Siguiente», con las
+// flechas del teclado, arrastrando o deslizando de lado en el trackpad. En el
+// celular, con movimiento reducido o sin JavaScript es una fila con scroll
+// horizontal que se detiene en cada captura. Cada captura lleva su texto
+// alternativo y su leyenda.
+import type { Caso } from '../datos/casos';
+
+interface Props {
+  caso: Caso;
+  nombre: string;
+}
+
+const { caso, nombre } = Astro.props;
+const total = caso.pantallas.length;
+const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${archivo}-${ancho}.webp`;
+---
+
+<section class="seccion pantallas" aria-labelledby="titulo-pantallas" data-pantallas>
+  <div class="contenedor">
+    <div class="seccion-cabeza">
+      <h2 id="titulo-pantallas" class="titulo-seccion">Pantallas</h2>
+      <p class="intro-seccion">Capturas de {nombre} con datos inventados.</p>
+    </div>
+  </div>
+
+  <div class="pared" data-pared>
+    <div class="pared-cinta" role="region" aria-roledescription="carrusel" aria-label={`Pantallas de ${nombre}`} tabindex="0" data-cinta>
+      {
+        caso.pantallas.map((pantalla, i) => (
+          <div class="pared-pantalla" role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${total}`} style={`--i: ${i}`}>
+            <figure>
+              <img
+                src={ruta(pantalla.archivo, 1600)}
+                srcset={`${ruta(pantalla.archivo, 960)} 960w, ${ruta(pantalla.archivo, 1600)} 1600w`}
+                sizes="(min-width: 64rem) 56rem, 86vw"
+                width="1600"
+                height="1000"
+                alt={pantalla.alt}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+                draggable="false"
+              />
+              <figcaption>{pantalla.leyenda}</figcaption>
+            </figure>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="contenedor pared-controles">
+    <button type="button" class="boton boton-secundario" data-anterior>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" /></svg>
+      Anterior
+    </button>
+    <p class="pared-posicion" aria-live="polite" data-posicion>1 de {total}</p>
+    <button type="button" class="boton boton-secundario" data-siguiente>
+      Siguiente
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
+
+  for (const seccion of document.querySelectorAll<HTMLElement>('[data-pantallas]')) {
+    const pared = seccion.querySelector<HTMLElement>('[data-pared]')!;
+    const cinta = seccion.querySelector<HTMLElement>('[data-cinta]')!;
+    const pantallas = [...cinta.children] as HTMLElement[];
+    const posicion = seccion.querySelector<HTMLElement>('[data-posicion]')!;
+    const anterior = seccion.querySelector<HTMLButtonElement>('[data-anterior]')!;
+    const siguiente = seccion.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+    const escritorio = matchMedia('(min-width: 64rem)');
+    let actual = 0;
+
+    // La curva necesita espacio, movimiento y 3D; si falta algo, queda la fila plana.
+    const curva = () => escritorio.matches && movimientoCompleto() && CSS.supports('transform-style', 'preserve-3d');
+
+    function mostrar(indice: number, desdeLaFila = false) {
+      actual = Math.min(Math.max(indice, 0), pantallas.length - 1);
+      pared.style.setProperty('--actual', String(actual));
+      pantallas.forEach((pantalla, i) => (pantalla.dataset.distancia = String(Math.min(Math.abs(i - actual), 2))));
+      posicion.textContent = `${actual + 1} de ${pantallas.length}`;
+      // aria-disabled y no disabled: en los extremos el botón conserva el foco del teclado.
+      anterior.setAttribute('aria-disabled', String(actual === 0));
+      siguiente.setAttribute('aria-disabled', String(actual === pantallas.length - 1));
+      if (!curva() && !desdeLaFila) {
+        const objetivo = pantallas[actual];
+        cinta.scrollTo({ left: objetivo.offsetLeft - (cinta.clientWidth - objetivo.clientWidth) / 2, behavior: movimientoCompleto() ? 'smooth' : 'instant' });
+      }
+    }
+
+    function modo() {
+      pared.classList.toggle('pared--curva', curva());
+      mostrar(actual);
+    }
+
+    const disponible = (boton: HTMLButtonElement) => boton.getAttribute('aria-disabled') !== 'true';
+    anterior.addEventListener('click', () => disponible(anterior) && mostrar(actual - 1));
+    siguiente.addEventListener('click', () => disponible(siguiente) && mostrar(actual + 1));
+    cinta.addEventListener('keydown', (evento) => {
+      const pasos: Record<string, number> = { ArrowLeft: actual - 1, ArrowRight: actual + 1, Home: 0, End: pantallas.length - 1 };
+      if (!(evento.key in pasos)) return;
+      evento.preventDefault();
+      mostrar(pasos[evento.key]);
+    });
+
+    // En la curva: una captura de costado se trae al centro con un clic, y un
+    // arrastre de más de 60 px pasa a la siguiente o a la anterior.
+    let inicio: number | null = null;
+    let arrastro = false;
+    pared.addEventListener('pointerdown', (evento) => {
+      if (!curva() || evento.button !== 0) return;
+      inicio = evento.clientX;
+      arrastro = false;
+    });
+    pared.addEventListener('pointermove', (evento) => {
+      if (inicio !== null && Math.abs(evento.clientX - inicio) > 8) arrastro = true;
+    });
+    pared.addEventListener('pointerup', (evento) => {
+      if (inicio === null) return;
+      const recorrido = evento.clientX - inicio;
+      inicio = null;
+      if (Math.abs(recorrido) > 60) mostrar(actual + (recorrido < 0 ? 1 : -1));
+    });
+    pantallas.forEach((pantalla, i) =>
+      pantalla.addEventListener('click', () => {
+        if (curva() && !arrastro && i !== actual) mostrar(i);
+      }),
+    );
+
+    // Deslizar de lado con el trackpad o la rueda horizontal; el scroll vertical sigue su curso.
+    let acumulado = 0;
+    let quieto = 0;
+    pared.addEventListener(
+      'wheel',
+      (evento) => {
+        if (!curva() || Math.abs(evento.deltaX) <= Math.abs(evento.deltaY)) return;
+        evento.preventDefault();
+        acumulado += evento.deltaX;
+        if (Math.abs(acumulado) > 80 && performance.now() > quieto) {
+          mostrar(actual + Math.sign(acumulado));
+          acumulado = 0;
+          quieto = performance.now() + 450;
+        }
+      },
+      { passive: false },
+    );
+
+    // En la fila plana, el scroll marca cuál está al centro.
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (curva()) return;
+        for (const entrada of entradas) if (entrada.isIntersecting) mostrar(pantallas.indexOf(entrada.target as HTMLElement), true);
+      },
+      { root: cinta, threshold: 0.6 },
+    );
+    pantallas.forEach((pantalla) => observador.observe(pantalla));
+
+    escritorio.addEventListener('change', modo);
+    alCambiar(modo);
+    modo();
+  }
+</script>
+
+<style>
+  .pantallas {
+    overflow-x: clip;
+  }
+
+  .pared {
+    --ancho: min(86vw, 56rem);
+  }
+
+  .pared-cinta:focus-visible {
+    outline-offset: 4px;
+  }
+
+  /* La fila plana: la base y el respaldo. */
+  .pared-cinta {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2));
+    padding-block-end: 0.75rem;
+    scrollbar-width: thin;
+  }
+
+  .pared-pantalla {
+    flex: 0 0 var(--ancho);
+    scroll-snap-align: center;
+  }
+
+  .pared-pantalla figure {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .pared-pantalla img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    outline: 1px solid oklch(1 0 0 / 0.1);
+    outline-offset: -1px;
+    background: var(--color-superficie);
+    user-select: none;
+  }
+
+  .pared-pantalla figcaption {
+    max-width: 65ch;
+    color: var(--color-texto-tenue);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  /* La pared curva: cada captura gira alrededor de un eje que está delante, del
+     lado de quien mira, así los costados se acercan y lo envuelven. */
+  .pared--curva {
+    --ancho: min(56vw, 56rem);
+    --paso: 34deg;
+    --radio: calc(var(--ancho) * 1.75);
+    perspective: 2600px;
+    block-size: calc(var(--ancho) * 0.625 + 4rem);
+  }
+
+  .pared--curva .pared-cinta {
+    position: relative;
+    display: block;
+    overflow: visible;
+    block-size: 100%;
+    padding: 0;
+    transform-style: preserve-3d;
+  }
+
+  .pared--curva .pared-pantalla {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(50% - var(--ancho) / 2);
+    inline-size: var(--ancho);
+    transform: translateZ(var(--radio)) rotateY(calc((var(--actual, 0) - var(--i)) * var(--paso))) translateZ(calc(var(--radio) * -1));
+    transition:
+      transform 700ms cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 400ms ease;
+    cursor: pointer;
+  }
+
+  .pared--curva .pared-pantalla[data-distancia='0'] {
+    cursor: grab;
+  }
+
+  .pared--curva .pared-pantalla[data-distancia='1'] {
+    opacity: 0.55;
+  }
+
+  .pared--curva .pared-pantalla[data-distancia='2'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pared--curva .pared-pantalla:not([data-distancia='0']) figcaption {
+    opacity: 0;
+  }
+
+  .pared-controles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .pared-controles .boton[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  :root[data-movimiento='completo'] .pared-controles .boton[aria-disabled='true']:active {
+    transform: none;
+  }
+
+  .pared-controles svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pared-posicion {
+    min-inline-size: 4.5rem;
+    color: var(--color-texto-tenue);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+</style>
