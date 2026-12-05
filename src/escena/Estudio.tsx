@@ -54,6 +54,8 @@ export type OpcionesEscena = {
   alFallar?: () => void;
   diagnostico?: boolean;
   continuo?: boolean;
+  /** En las páginas de caso el lienzo sigue montado pero oculto: no dibuja nada. */
+  pausada?: boolean;
 };
 
 /** Lo que la sección Stack graba en la tapa: la tecnología elegida y en cuántos proyectos está. */
@@ -535,7 +537,16 @@ function Director({ marco, estatico, grupo, encendido, progreso, alListo }: {
   return null;
 }
 
-export default function EscenaEstudio({ estatico, texto, contenido, semanas, alListo, alFallar, diagnostico = false, continuo = false }: OpcionesEscena) {
+// Al volver a la portada, la escena pausada dibuja un cuadro con el estado de ahora.
+function Reanudar({ pausada }: { pausada: boolean }) {
+  const invalidate = useThree((estado) => estado.invalidate);
+  useEffect(() => {
+    if (!pausada) invalidate();
+  }, [pausada, invalidate]);
+  return null;
+}
+
+export default function EscenaEstudio({ estatico, texto, contenido, semanas, alListo, alFallar, diagnostico = false, continuo = false, pausada = false }: OpcionesEscena) {
   const marco = useRef<Marco>(medir(texto, contenido));
   const maximo = useMemo(() => Math.min(window.devicePixelRatio || 1, 2), []);
   const minimo = Math.min(1, maximo);
@@ -555,6 +566,8 @@ export default function EscenaEstudio({ estatico, texto, contenido, semanas, alL
     const observador = new ResizeObserver(remedir);
     observador.observe(document.body);
     addEventListener('resize', remedir);
+    // Al navegar llegan el texto y el contenido de la página nueva: se miden ya.
+    remedir();
     return () => {
       cancelAnimationFrame(pendiente);
       observador.disconnect();
@@ -566,7 +579,7 @@ export default function EscenaEstudio({ estatico, texto, contenido, semanas, alL
     <>
       <Canvas
         dpr={densidad}
-        frameloop={continuo ? 'always' : 'demand'}
+        frameloop={pausada ? 'never' : continuo ? 'always' : 'demand'}
         camera={{ position: [0, 3, 7], fov: FOV, near: 0.1, far: 80 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         style={{ pointerEvents: 'none' }}
@@ -584,6 +597,7 @@ export default function EscenaEstudio({ estatico, texto, contenido, semanas, alL
         </group>
         <Sparkles count={60} scale={[9, 4, 9]} position={[0, 1.6, 0]} size={1.4} speed={estatico ? 0 : 0.22} opacity={0.35} color="#d6e2f3" />
         <Director marco={marco} estatico={estatico} grupo={grupo} encendido={encendido} progreso={progreso} alListo={alListo} />
+        <Reanudar pausada={pausada} />
         {diagnostico && <Diagnostico salida={salidaDiagnostico} dpr={densidad} continuo={continuo} />}
       </Canvas>
       {diagnostico &&

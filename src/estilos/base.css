@@ -208,3 +208,25 @@ a {
   white-space: nowrap;
   border: 0;
 }
+
+/* Transición entre páginas (ClientRouter): la tarjeta de un proyecto crece hasta ser
+   la cabecera de su caso y el título viaja con ella; al volver, el camino inverso.
+   Es movimiento en pantalla: ease-in-out en 400 ms. Lo que se va se apaga en 150 ms
+   y lo que llega entra en los últimos 250, así ningún texto se ve estirado mientras
+   la caja cambia de tamaño. Con movimiento reducido, Astro quita toda animación de
+   la transición. */
+::view-transition-group(*.caso),
+::view-transition-group(*.caso-titulo) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(*.caso),
+::view-transition-old(*.caso-titulo) {
+  animation-duration: 150ms;
+}
+
+::view-transition-new(*.caso) {
+  animation-delay: 150ms;
+  animation-duration: 250ms;
+}

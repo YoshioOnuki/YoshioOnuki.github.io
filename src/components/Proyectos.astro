@@ -22,13 +22,19 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
       {
         PROYECTOS.map((proyecto) => (
           <li class="proyecto" id={proyecto.id}>
-            <article aria-labelledby={`proyecto-${proyecto.id}`}>
+            {/* Con caso: la tarjeta crece hasta ser la cabecera del caso y el título viaja con ella. */}
+            <article aria-labelledby={`proyecto-${proyecto.id}`} style={casoDe(proyecto.id) ? `view-transition-name: caso-${proyecto.id}; view-transition-class: caso` : undefined}>
               <div class="proyecto-cabeza">
                 <span class="proyecto-icono">
                   <Icono nombre={proyecto.icono} />
                 </span>
                 <div>
-                  <h3 id={`proyecto-${proyecto.id}`} class="proyecto-nombre" tabindex="-1">
+                  <h3
+                    id={`proyecto-${proyecto.id}`}
+                    class="proyecto-nombre"
+                    tabindex="-1"
+                    style={casoDe(proyecto.id) ? `view-transition-name: caso-titulo-${proyecto.id}; view-transition-class: caso-titulo` : undefined}
+                  >
                     {proyecto.nombre}
                   </h3>
                   <p class="proyecto-origen">{proyecto.origen}</p>
@@ -49,7 +55,7 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
               </p>
 
               {casoDe(proyecto.id) && (
-                <a class="proyecto-caso" href={`/proyectos/${casoDe(proyecto.id)!.slug}/`}>
+                <a class="proyecto-caso" href={`/proyectos/${casoDe(proyecto.id)!.slug}/`} data-astro-prefetch>
                   Ver el caso<span class="visualmente-oculto"> de {proyecto.nombre}</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />

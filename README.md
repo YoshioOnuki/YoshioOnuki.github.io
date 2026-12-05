@@ -54,6 +54,8 @@ Al cargar, los bloques que ya se ven entran una vez (`Entradas.astro`); lo de m�
 
 Las páginas de caso (`/proyectos/siga-unia-nbb/` y `/proyectos/sara/`) salen de `src/datos/casos.ts`: ficha, contexto y cifras, qué hace cada módulo, integraciones, arquitectura (capas, réplicas, despliegue y límites), stack y pantallas, sin datos internos. Las capturas tienen datos inventados: los nombres, documentos, correos y cifras se cambiaron en la pantalla antes de tomarlas, y van en `public/proyectos/<proyecto>/` en WebP, a 1600 y 960 px. En escritorio se recorren en una pared curva (CSS 3D) con los botones, las flechas, arrastrando o deslizando de lado; en el celular y con movimiento reducido, en una fila con scroll horizontal.
 
+Entre páginas no hay cargas completas: el `ClientRouter` de Astro cambia de página con una transición. Al abrir un caso, su tarjeta crece hasta ser la cabecera y el título viaja con ella; al volver, el camino inverso. La escena 3D no se desmonta (`transition:persist`): en los casos queda oculta y sin dibujar, y al volver a la portada sigue donde estaba. Si la visita empieza en un caso, la escena se carga recién al llegar a la portada. Como cada script corre una sola vez, los componentes se inician otra vez después de cada navegación (`src/scripts/pagina.ts`) y sueltan sus escuchas antes de irse. Sin soporte de transiciones, un fundido; con movimiento reducido, sin animación.
+
 `/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?estatico`, la escena quieta.
 
 ## Flujo de trabajo

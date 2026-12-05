@@ -5,6 +5,7 @@ import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource-variable/atkinson-hyperlegible-mono';
 import '../estilos/tokens.css';
 import '../estilos/base.css';
+import { ClientRouter } from 'astro:transitions';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 
@@ -58,6 +59,10 @@ const imagenAbsoluta = new URL(imagen.ruta, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
+    <!-- Entre páginas del sitio, una transición en lugar de una carga completa: la
+         escena 3D sigue viva y la tarjeta de un proyecto crece hasta ser la cabecera
+         de su caso. Sin soporte, un fundido; con movimiento reducido, sin animación. -->
+    <ClientRouter />
     <script is:inline>
       // Antes de pintar: el movimiento del sistema (el sitio no tiene ajustes propios).
       document.documentElement.dataset.movimiento = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -67,7 +72,8 @@ const imagenAbsoluta = new URL(imagen.ruta, Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <!-- data-astro-reload: el navegador atiende este salto como siempre y el foco llega a <main>. -->
+    <a class="saltar" href="#contenido" data-astro-reload>Saltar al contenido</a>
     {marco && <Cabecera />}
     <main id="contenido" tabindex="-1">
       <slot />
@@ -77,6 +83,14 @@ const imagenAbsoluta = new URL(imagen.ruta, Astro.site);
       // Los enlaces a las secciones de esta misma página se deslizan en lugar de saltar.
       import { enlazarSecciones } from '../scripts/desplazamiento';
       enlazarSecciones();
+
+      // Al llegar desde otra página a una sección (/#proyectos), el foco va a su
+      // título, como cuando se desliza dentro de la misma página.
+      document.addEventListener('astro:after-swap', () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const seccion = id ? document.getElementById(id) : null;
+        seccion?.querySelector<HTMLElement>('h2, h3')?.focus({ preventScroll: true });
+      });
     </script>
   </body>
 </html>

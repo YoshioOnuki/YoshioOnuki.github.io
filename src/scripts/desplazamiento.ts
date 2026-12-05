@@ -38,8 +38,12 @@ export function irA(seccion: HTMLElement, historial: 'agregar' | 'reemplazar' = 
   detener();
   const direccion = `#${seccion.id}`;
   if (location.hash !== direccion) {
-    if (historial === 'agregar') history.pushState(null, '', direccion);
-    else history.replaceState(null, '', direccion);
+    // Las entradas llevan el formato del enrutador de Astro (índice y posición): sin
+    // él, al volver desde otra página el enrutador las ignoraría y la dirección
+    // cambiaría sin que cambie la página.
+    const indice = history.state?.index ?? 0;
+    if (historial === 'agregar') history.pushState({ index: indice + 1, scrollX, scrollY }, '', direccion);
+    else history.replaceState({ ...history.state, index: indice, scrollX, scrollY }, '', direccion);
   }
   const enfocar = () => seccion.querySelector<HTMLElement>('h2, h3')?.focus({ preventScroll: true });
   const desde = scrollY;
@@ -72,7 +76,11 @@ export function irA(seccion: HTMLElement, historial: 'agregar' | 'reemplazar' = 
   cuadro = requestAnimationFrame(avanzar);
 }
 
-/** Los enlaces a una sección de esta misma página se deslizan en lugar de saltar. */
+/**
+ * Los enlaces a una sección de esta misma página se deslizan en lugar de saltar.
+ * Escucha en la fase de captura: así decide antes que el enrutador de Astro, que
+ * también atiende los clics en el documento y haría un salto inmediato.
+ */
 export function enlazarSecciones() {
   document.addEventListener('click', (evento) => {
     if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
@@ -84,5 +92,5 @@ export function enlazarSecciones() {
     if (!seccion) return;
     evento.preventDefault();
     irA(seccion);
-  });
+  }, true);
 }
