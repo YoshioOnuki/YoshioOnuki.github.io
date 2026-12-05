@@ -88,17 +88,20 @@ const CAPAS = [
       <h2 id="titulo-modulos" class="titulo-seccion">Qué hace el sistema</h2>
       <ul class="modulos">
         {
-          caso.modulos.map(({ nombre, funciones, perfiles, enDesarrollo }) => (
+          caso.modulos.map(({ nombre, funciones, perfiles, estado, nota }) => (
             <li>
               <h3>
                 {nombre}
-                {enDesarrollo && <span class="modulo-estado">En desarrollo</span>}
+                {estado && <span class="modulo-estado">{estado}</span>}
               </h3>
-              <ul>
-                {funciones.map((funcion) => (
-                  <li>{funcion}</li>
-                ))}
-              </ul>
+              {funciones.length > 0 && (
+                <ul>
+                  {funciones.map((funcion) => (
+                    <li>{funcion}</li>
+                  ))}
+                </ul>
+              )}
+              {nota && <p class="modulo-nota">{nota}</p>}
               {perfiles && <p class="modulo-perfiles">Quién lo usa: {perfiles}</p>}
             </li>
           ))
@@ -356,6 +359,11 @@ const CAPAS = [
     color: var(--color-texto-tenue);
     font-size: 0.9375rem;
     text-wrap: pretty;
+  }
+
+  .modulo-nota {
+    color: var(--color-texto-tenue);
+    font-size: 0.9375rem;
   }
 
   .modulo-perfiles {

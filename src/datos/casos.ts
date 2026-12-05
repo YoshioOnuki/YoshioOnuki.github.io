@@ -14,7 +14,15 @@ export type Pantalla = {
   leyenda: string;
 };
 
-export type Modulo = { nombre: string; funciones: string[]; perfiles?: string; enDesarrollo?: boolean };
+export type Modulo = {
+  nombre: string;
+  funciones: string[];
+  perfiles?: string;
+  /** Los módulos que todavía no están en producción. */
+  estado?: 'En desarrollo' | 'En diseño';
+  /** Una línea en lugar de las funciones, para un módulo que aún no tiene pantallas. */
+  nota?: string;
+};
 
 export type Pieza = {
   nombre: string;
@@ -373,7 +381,13 @@ export const CASOS: Caso[] = [
           'Asistencia, en diseño',
         ],
         perfiles: 'especialistas y jefatura de recursos humanos',
-        enDesarrollo: true,
+        estado: 'En desarrollo',
+      },
+      {
+        nombre: 'Bienestar universitario',
+        funciones: [],
+        estado: 'En diseño',
+        nota: 'En análisis y diseño; todavía no tiene pantallas.',
       },
     ],
     integraciones: [
