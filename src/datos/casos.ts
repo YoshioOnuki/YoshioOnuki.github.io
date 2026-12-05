@@ -101,7 +101,7 @@ export const CASOS: Caso[] = [
           'Asignación de ambientes',
           'Horarios y su validación',
         ],
-        perfiles: 'Escuelas, departamentos y Dirección de Servicios Académicos',
+        perfiles: 'escuelas, departamentos y Dirección de Servicios Académicos',
       },
       {
         nombre: 'Matrícula',
@@ -112,7 +112,7 @@ export const CASOS: Caso[] = [
           'Reingresos, reservas, licencias y retiros',
           'Inactivación de estudiantes al cierre',
         ],
-        perfiles: 'Estudiantes, escuelas y Dirección de Servicios Académicos',
+        perfiles: 'estudiantes, escuelas y Dirección de Servicios Académicos',
       },
       {
         nombre: 'Docencia',
@@ -121,7 +121,7 @@ export const CASOS: Caso[] = [
           'Evaluación docente: encuesta a estudiantes y evaluación del departamento',
           'Resultados con constancia',
         ],
-        perfiles: 'Docentes, escuelas y departamentos',
+        perfiles: 'docentes, escuelas y departamentos',
       },
       {
         nombre: 'Acompañamiento',
@@ -131,7 +131,7 @@ export const CASOS: Caso[] = [
           'Sanciones por rendimiento académico',
           'Becarios',
         ],
-        perfiles: 'Departamentos, escuelas, tutores y estudiantes',
+        perfiles: 'departamentos, escuelas, tutores y estudiantes',
       },
       {
         nombre: 'Notas y actas',
@@ -142,7 +142,7 @@ export const CASOS: Caso[] = [
           'Examen de aplazados',
           'Cuadro de méritos, que exonera el pago de la matrícula',
         ],
-        perfiles: 'Docentes, escuelas, Dirección de Servicios Académicos y decanos',
+        perfiles: 'docentes, escuelas, Dirección de Servicios Académicos y decanos',
       },
       {
         nombre: 'Trámites y grados',
@@ -152,7 +152,7 @@ export const CASOS: Caso[] = [
           'Grado de bachiller y título profesional',
           'Seguimiento de egresados',
         ],
-        perfiles: 'Emisión de constancias, escuelas y Dirección de Servicios Académicos',
+        perfiles: 'emisión de constancias, escuelas y Dirección de Servicios Académicos',
       },
       {
         nombre: 'Reportes',
@@ -168,7 +168,7 @@ export const CASOS: Caso[] = [
       {
         nombre: 'Normativa',
         funciones: ['Cronograma académico, reglamento y manual', 'Biblioteca virtual y catálogo bibliográfico'],
-        perfiles: 'Toda la comunidad',
+        perfiles: 'toda la comunidad',
       },
       {
         nombre: 'Para docentes',
@@ -308,17 +308,17 @@ export const CASOS: Caso[] = [
           'Sesiones activas, con cierre forzado',
           'Bloqueo tras varios intentos fallidos y avisos',
         ],
-        perfiles: 'Administración del sistema',
+        perfiles: 'administración del sistema',
       },
       {
         nombre: 'Configuración',
         funciones: ['Catálogos maestros, países y ubigeos', 'Colegios y universidades', 'Datos de la institución por año'],
-        perfiles: 'Administración',
+        perfiles: 'administración',
       },
       {
         nombre: 'Organización',
         funciones: ['Sedes y edificios', 'Órganos y unidades orgánicas'],
-        perfiles: 'Administración',
+        perfiles: 'administración',
       },
       {
         nombre: 'Admisión',
@@ -331,7 +331,7 @@ export const CASOS: Caso[] = [
           'Constancias de ingreso con QR y el contenido del portal público',
           'Reportes, incluido el formato SIRIES',
         ],
-        perfiles: 'Inscripción, digitación y control de aula',
+        perfiles: 'inscripción, digitación y control de aula',
       },
       {
         nombre: 'CEPRE',
@@ -340,7 +340,7 @@ export const CASOS: Caso[] = [
           'Pagos, vacantes por escuela y grupo, e inscripción',
           'Control de aula, resultados e ingresantes',
         ],
-        perfiles: 'Encargados del proceso',
+        perfiles: 'encargados del proceso',
       },
       {
         nombre: 'Caja',
@@ -351,7 +351,7 @@ export const CASOS: Caso[] = [
           'Regularización y extornos',
           'Egresos, caja fuerte, balance y remesas',
         ],
-        perfiles: 'Cajeros y administración de caja',
+        perfiles: 'cajeros y administración de caja',
       },
       {
         nombre: 'Comedor',
@@ -363,7 +363,7 @@ export const CASOS: Caso[] = [
           'Reportes de consumo, asistencia y deuda',
           'Incidencias con formulario público, seguimiento y afiche con QR',
         ],
-        perfiles: 'Atención, administración, comensales y estudiantes',
+        perfiles: 'atención, administración, comensales y estudiantes',
       },
       {
         nombre: 'Recursos humanos',
@@ -372,7 +372,7 @@ export const CASOS: Caso[] = [
           'Puestos y plazas, con código AIRHSP y cargos del CAP-P',
           'Asistencia, en diseño',
         ],
-        perfiles: 'Especialistas y jefatura de recursos humanos',
+        perfiles: 'especialistas y jefatura de recursos humanos',
         enDesarrollo: true,
       },
     ],
