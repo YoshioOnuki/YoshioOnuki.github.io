@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.4.0 rediseña la escena: el procesador es un objeto de estudio, de cerámica con pines dorados, que acompaña el scroll. El kené original aparece sin redibujar, con su crédito. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.5.0 suma el desplazamiento suave: los enlaces del menú, de la portada y del pie, y los comandos de la terminal, se deslizan hasta cada sección. La escena sigue siendo el procesador de estudio, de cerámica con pines dorados, que acompaña el scroll, y el kené original aparece sin redibujar. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
@@ -50,7 +50,7 @@ public/             favicon, íconos del stack, el kené original y el póster d
 
 El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D (`Placa.astro` y `src/escena/Estudio.tsx`), un lienzo fijo detrás de la página de inicio. El procesador es el protagonista: cerámica oscura, pines dorados y la sigla `</>` encendida, flotando sobre un piso negro que lo refleja, con luz de estudio. En la portada está junto al texto; al bajar viaja a la columna de la derecha y gira con el scroll. En escritorio las secciones dejan libre esa columna; en el celular el procesador acompaña solo a la portada. Se carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2, con la densidad de píxeles de la pantalla (hasta 2), y la baja hasta 1 si el equipo no da abasto. Con movimiento reducido en el sistema queda quieto y se va con la portada. Sin WebGL 2, o si algo falla, la portada muestra un póster de la escena.
 
-Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll.
+Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll. Los enlaces a las secciones y los comandos de la terminal se deslizan hasta cada una (`src/scripts/desplazamiento.ts`): la misma curva en todos los navegadores, que la rueda, un toque o una tecla cortan al momento; con movimiento reducido el salto es inmediato.
 
 `/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?estatico`, la escena quieta.
 
