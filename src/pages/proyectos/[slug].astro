@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import Entradas from '../../components/Entradas.astro';
 import Pantallas from '../../components/Pantallas.astro';
+import Placa from '../../components/Placa.astro';
 import { CASOS, type Caso } from '../../datos/casos';
 import { PROYECTOS, destino } from '../../datos/proyectos';
 
@@ -20,8 +21,19 @@ const CAPAS = [
 ] as const;
 ---
 
-<Base titulo={`${proyecto.nombre} - Yoshio Onuki Navas`} descripcion={caso.resumen}>
-  <section class="caso-cabeza" aria-labelledby="titulo-caso">
+<Base
+  titulo={`${proyecto.nombre} - Yoshio Onuki Navas`}
+  descripcion={caso.resumen}
+  imagen={{
+    ruta: `/compartir/${caso.slug}.jpg`,
+    // La imagen es la pantalla de acceso recortada: su texto empieza como el de esa
+    // captura («del SIGA UNIA NBB», «de SARA») y nombra solo lo que entra en el corte.
+    alt: `${caso.pantallas.find(({ archivo }) => archivo === 'acceso')!.alt.split(':')[0]}, con el formulario de ingreso y la portada de la universidad.`,
+  }}
+>
+  <!-- El lienzo de la escena sigue vivo al venir de la portada (oculto aquí): al volver no se recarga. -->
+  <Placa soloLienzo />
+  <section class="caso-cabeza" aria-labelledby="titulo-caso" style={`view-transition-name: caso-${caso.proyecto}; view-transition-class: caso`}>
     <div class="contenedor">
       <nav class="ruta" aria-label="Ruta">
         <ol>
@@ -30,7 +42,7 @@ const CAPAS = [
         </ol>
       </nav>
       <p class="etiqueta-seccion" aria-hidden="true">php artisan proyecto {caso.slug}</p>
-      <h1 id="titulo-caso" class="caso-titulo">{proyecto.nombre}</h1>
+      <h1 id="titulo-caso" class="caso-titulo" style={`view-transition-name: caso-titulo-${caso.proyecto}; view-transition-class: caso-titulo`}>{proyecto.nombre}</h1>
       <p class="caso-resumen">{caso.resumen}</p>
       <dl class="ficha">
         <div>
@@ -190,6 +202,11 @@ const CAPAS = [
 </Base>
 
 <style>
+  /* El lienzo de la escena no se ve en los casos: el contenido va a todo el ancho. */
+  :global(.placa) {
+    visibility: hidden;
+  }
+
   /* La primera pantalla no entra animada, como la portada del inicio. */
   .caso-cabeza {
     padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 5vw, 3.5rem);

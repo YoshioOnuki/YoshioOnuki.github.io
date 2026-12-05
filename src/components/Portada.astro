@@ -61,10 +61,19 @@
     }
   }
 
-  /* La imagen se pide solo aquí: con escena, el navegador no la descarga. */
+  /* El póster es la misma escena quieta, como queda en el celular (el chip arriba) o
+     en escritorio (a la derecha del texto), así nunca choca con el nombre. La imagen
+     se pide solo aquí: con escena, el navegador no la descarga. */
   :global(:root.sin-escena) .portada::before {
-    background: url('/posteres/estudio.jpg') 62% 50% / cover no-repeat;
+    background: url('/posteres/estudio-celular.jpg') 50% 0 / cover no-repeat;
     opacity: 1;
+  }
+
+  @media (min-width: 64rem) {
+    :global(:root.sin-escena) .portada::before {
+      background-image: url('/posteres/estudio.jpg');
+      background-position: 100% 50%;
+    }
   }
 
   /* Cada línea mide lo que su texto: la escena se acomoda a ese ancho. */
@@ -105,5 +114,18 @@
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-block-start: 1.5rem;
+  }
+
+  /* En escritorio, cada sección de la portada deja libre la columna de la derecha
+     para el procesador. Vive aquí y no en Placa.astro porque las páginas de caso
+     también tienen el lienzo, y ahí el contenido va a todo el ancho. */
+  :global(:root) {
+    --franja: clamp(15rem, 28vw, 30rem);
+  }
+
+  @media (min-width: 64rem) {
+    :global(main > .seccion > .contenedor) {
+      padding-inline-end: calc(var(--franja) + 2rem - max(0px, (100% - var(--ancho-contenido)) / 2));
+    }
   }
 </style>

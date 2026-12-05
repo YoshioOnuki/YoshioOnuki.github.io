@@ -1,30 +1,38 @@
 ---
-// La escena: el lienzo 3D fijo detrás de toda la página de inicio. En la
-// portada el procesador está junto al texto; al bajar viaja a la columna de la
-// derecha y gira con el scroll. En escritorio las secciones dejan libre esa
-// columna. Se carga después del texto, en todo equipo con WebGL 2; sin él (o si
-// falla) la portada muestra un póster quieto de la misma escena. Los pines del
-// procesador son las últimas 52 semanas en GitHub, leídas al compilar.
+// La escena: el lienzo 3D fijo detrás de la página de inicio. En la portada el
+// procesador está junto al texto; al bajar viaja a la columna de la derecha y gira
+// con el scroll (la columna libre la reserva Portada.astro). Se carga después del
+// texto, en todo equipo con WebGL 2; sin él (o si falla) la portada muestra un
+// póster quieto de la misma escena. Los pines del procesador son las últimas 52
+// semanas en GitHub, leídas al compilar.
+//
+// El lienzo no se desmonta al navegar (transition:persist): las páginas de caso
+// también lo tienen (soloLienzo), oculto y sin dibujar, y al volver a la portada
+// la escena sigue donde estaba, sin cargarse de nuevo. Si la visita empieza en un
+// caso, la escena no se carga hasta llegar a la portada.
 import { actividad } from '../datos/github';
 
+interface Props {
+  /** En las páginas de caso: solo el lienzo que sigue vivo al navegar, sin relleno. */
+  soloLienzo?: boolean;
+}
+
+const { soloLienzo = false } = Astro.props;
 const semanas = (await actividad())?.semanas;
 ---
 
-<div class="placa-relleno" aria-hidden="true"></div>
-<div class="placa" data-placa data-semanas={semanas?.join(',')} aria-hidden="true"></div>
+{!soloLienzo && <div class="placa-relleno" aria-hidden="true" />}
+<div class="placa" data-placa data-semanas={semanas?.join(',')} aria-hidden="true" transition:persist="escena"></div>
 
 <script>
   import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
 
   const raiz = document.documentElement;
-  const placa = document.querySelector<HTMLElement>('[data-placa]')!;
-  const texto = document.querySelector<HTMLElement>('[data-portada-texto]');
-  const contenido = document.querySelector<HTMLElement>('main > .seccion > .contenedor');
-  const semanas = placa.dataset.semanas?.split(',').map(Number);
 
   type Modulo = typeof import('../escena/montar');
   let modulo: Modulo | null = null;
   let fallo = false;
+  let lista = false;
   let conWebgl2: boolean | null = null;
 
   function webgl2() {
@@ -34,8 +42,10 @@ const semanas = (await actividad())?.semanas;
   }
 
   // La escena va siempre que el navegador tenga WebGL 2: la calidad se adapta
-  // sola. Con movimiento reducido en el sistema se ve quieta.
+  // sola. Con movimiento reducido en el sistema se ve quieta. En un caso no se
+  // monta; si ya venía montada desde la portada, queda pausada.
   async function aplicar() {
+    if (!modulo && !document.querySelector('[data-portada]')) return;
     conWebgl2 ??= webgl2();
     if (!conWebgl2 || fallo) {
       modulo?.desmontar();
@@ -44,12 +54,19 @@ const semanas = (await actividad())?.semanas;
       return;
     }
     modulo ??= await import('../escena/montar');
+    // Después de la descarga: mientras tanto la página pudo cambiar.
+    const placa = document.querySelector<HTMLElement>('[data-placa]');
+    if (!placa) return;
     modulo.montar(placa, {
       estatico: !movimientoCompleto(),
-      texto,
-      contenido,
-      semanas,
-      alListo: () => raiz.classList.add('con-escena'),
+      pausada: !document.querySelector('[data-portada]'),
+      texto: document.querySelector<HTMLElement>('[data-portada-texto]'),
+      contenido: document.querySelector<HTMLElement>('main > .seccion > .contenedor'),
+      semanas: placa.dataset.semanas?.split(',').map(Number),
+      alListo: () => {
+        lista = true;
+        raiz.classList.add('con-escena');
+      },
       alFallar: () => {
         fallo = true;
         aplicar();
@@ -62,7 +79,16 @@ const semanas = (await actividad())?.semanas;
   const arrancar = () => void aplicar();
   if ('requestIdleCallback' in window) requestIdleCallback(arrancar, { timeout: 500 });
   else setTimeout(arrancar, 200);
-  alCambiar(() => void aplicar());
+  alCambiar(arrancar);
+
+  // Al navegar, el enrutador cambia los atributos de <html> por los de la página
+  // nueva: la escena que ya estaba lista (o el póster, sin WebGL) se marca otra vez
+  // antes de pintar, y la escena recibe las referencias de la página nueva.
+  document.addEventListener('astro:after-swap', () => {
+    if (fallo || conWebgl2 === false) raiz.classList.add('sin-escena');
+    else if (lista) raiz.classList.add('con-escena');
+    arrancar();
+  });
 </script>
 
 <style>
@@ -104,16 +130,5 @@ const semanas = (await actividad())?.semanas;
   :global(:root:is(.con-escena, .sin-escena)) .placa-relleno {
     opacity: 0;
     visibility: hidden;
-  }
-
-  /* En escritorio, cada sección deja libre la columna de la derecha para el procesador. */
-  :global(:root) {
-    --franja: clamp(15rem, 28vw, 30rem);
-  }
-
-  @media (min-width: 64rem) {
-    :global(main > .seccion > .contenedor) {
-      padding-inline-end: calc(var(--franja) + 2rem - max(0px, (100% - var(--ancho-contenido)) / 2));
-    }
   }
 </style>
