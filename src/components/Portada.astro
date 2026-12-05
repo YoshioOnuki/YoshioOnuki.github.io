@@ -49,7 +49,6 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: url('/posteres/estudio.jpg') 62% 50% / cover no-repeat;
     opacity: 0;
     mask-image: linear-gradient(to bottom, #000 55%, transparent);
     transition: opacity 300ms var(--salida);
@@ -62,7 +61,9 @@
     }
   }
 
+  /* La imagen se pide solo aquí: con escena, el navegador no la descarga. */
   :global(:root.sin-escena) .portada::before {
+    background: url('/posteres/estudio.jpg') 62% 50% / cover no-repeat;
     opacity: 1;
   }
 

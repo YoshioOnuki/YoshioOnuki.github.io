@@ -1,10 +1,10 @@
 ---
-// Entradas: cada bloque de las secciones aparece al llegar a la pantalla, una
-// sola vez, con opacidad, 12 px de subida y 4 px de desenfoque en 300 ms; los
-// bloques de una misma sección (título, texto, acciones) y las tarjetas de una
-// lista van a 100 ms entre sí. Con movimiento reducido, solo opacidad en 200 ms.
-// Sin JavaScript todo se ve desde el principio: nada se oculta hasta que este
-// script prepara la entrada.
+// Entradas: al cargar la página, los bloques de las secciones que ya se ven
+// entran una sola vez, con opacidad, 12 px de subida y 4 px de desenfoque en
+// 300 ms; los bloques de una misma sección (título, texto, acciones) y las
+// tarjetas de una lista van a 100 ms entre sí. Con movimiento reducido, solo
+// opacidad en 200 ms. Lo que está más abajo no se oculta nunca: al bajar, todo
+// ya está pintado. Sin JavaScript todo se ve desde el principio.
 ---
 
 <script>
@@ -16,41 +16,30 @@
   const bloques = [...document.querySelectorAll<HTMLElement>('main > .seccion > .contenedor > :not(.visualmente-oculto)')];
   const tarjetas = [...document.querySelectorAll<HTMLElement>('main > .seccion :is(.proyectos > li, .tecnologias)')];
 
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      for (const entrada of entradas) {
-        if (!entrada.isIntersecting) continue;
-        entrada.target.classList.add('entro');
-        observador.unobserve(entrada.target);
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
-  );
+  // Solo entra lo que se ve al cargar; lo de abajo queda visible y quieto desde el principio.
+  const aLaVista = (elemento: HTMLElement) => {
+    const { top, bottom } = elemento.getBoundingClientRect();
+    return top < innerHeight && bottom > 0;
+  };
 
+  const entraran: HTMLElement[] = [];
   function preparar(elementos: HTMLElement[], indice: (elemento: HTMLElement) => number) {
     for (const elemento of elementos) {
       // Las tarjetas entran solas: su lista no se anima como bloque.
       if (tarjetas.some((tarjeta) => elemento !== tarjeta && elemento.contains(tarjeta))) continue;
+      if (!aLaVista(elemento)) continue;
       elemento.dataset.entra = '';
       elemento.style.setProperty('--retardo', `${Math.min(indice(elemento) * RETARDO, RETARDO_MAXIMO)}ms`);
-      observador.observe(elemento);
+      entraran.push(elemento);
     }
   }
-
-  // Si el teclado llega a un bloque que todavía no entró, aparece al instante:
-  // el foco tiene que verse completo desde el primer momento.
-  document.addEventListener('focusin', (evento) => {
-    const bloque = (evento.target as Element).closest<HTMLElement>('[data-entra]:not(.entro)');
-    if (!bloque) return;
-    bloque.style.transitionDuration = '0s';
-    bloque.classList.add('entro');
-    observador.unobserve(bloque);
-  });
 
   const posicion = (elemento: HTMLElement) => [...(elemento.parentElement?.children ?? [])].indexOf(elemento);
   preparar(bloques, posicion);
   preparar(tarjetas, (elemento) => posicion(elemento) % 3);
   raiz.classList.add('con-entradas');
+  // Con el estado inicial ya pintado, entran al cuadro siguiente.
+  requestAnimationFrame(() => requestAnimationFrame(() => entraran.forEach((elemento) => elemento.classList.add('entro'))));
 </script>
 
 <style is:global>
