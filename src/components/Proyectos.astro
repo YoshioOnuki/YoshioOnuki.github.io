@@ -101,10 +101,11 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
     }
   }
 
-  /* Los proyectos de la tecnología elegida en Stack. */
+  /* Los proyectos de la tecnología elegida en Stack: el borde se vuelve doble, no solo cambia de color. */
   .proyecto[data-resaltado] article,
   .proyecto[data-resaltado] article:hover {
     border-color: var(--color-acento-vivo);
+    box-shadow: inset 0 0 0 1px var(--color-acento-vivo);
   }
 
   .proyecto-cabeza {

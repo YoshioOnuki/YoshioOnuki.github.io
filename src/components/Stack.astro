@@ -42,6 +42,9 @@ const enProyectos = (n: number) => `${n} ${n === 1 ? 'proyecto' : 'proyectos'}`;
                             <span>{nombre}</span>
                             <span class="tecnologia-usos">{enProyectos(usos.length)}</span>
                           </span>
+                          <svg class="tecnologia-flecha" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                          </svg>
                         </button>
                       ) : (
                         <span class="tecnologia">
@@ -183,6 +186,29 @@ const enProyectos = (n: number) => `${n} ${n === 1 ? 'proyecto' : 'proyectos'}`;
 
   .tecnologia-texto {
     display: grid;
+    min-width: 0;
+  }
+
+  /* La flecha marca lo que se puede elegir (también sin hover, en pantallas táctiles) y gira al elegirlo. */
+  .tecnologia-flecha {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-inline-start: auto;
+    fill: none;
+    stroke: var(--color-texto-tenue);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tecnologia-boton[aria-pressed='true'] .tecnologia-flecha {
+    rotate: 180deg;
+    stroke: var(--color-acento-vivo);
+  }
+
+  :root[data-movimiento='completo'] .tecnologia-flecha {
+    transition: rotate 200ms var(--salida);
   }
 
   .tecnologia-usos {

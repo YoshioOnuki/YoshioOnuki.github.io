@@ -166,6 +166,13 @@ function grabar(lienzo: HTMLCanvasElement, marca: Marca) {
   c.globalAlpha = 1;
 }
 
+// La tecnología que ya estaba elegida en Stack si la escena termina de cargar después.
+function marcaElegida(): Marca {
+  const boton = document.querySelector<HTMLElement>('[data-tecnologia][aria-pressed="true"]');
+  const nombre = boton?.dataset.tecnologia;
+  return boton && nombre ? { nombre, proyectos: boton.dataset.proyectos?.split(' ').length ?? 0 } : null;
+}
+
 // Un degradé radial, blanco al centro y negro en el borde, para fundir el piso;
 // `desde` es la parte del radio que queda entera.
 function difuminado(desde: number) {
@@ -245,9 +252,9 @@ function Pines({ semanas, progreso }: { semanas?: number[]; progreso: RefObject<
 
 function Procesador({ encendido, semanas, progreso }: { encendido: RefObject<number>; semanas?: number[]; progreso: RefObject<number> }) {
   const lienzo = useMemo(() => Object.assign(document.createElement('canvas'), { width: 512, height: 512 }), []);
-  const marca = useRef<Marca>(null);
+  const marca = useRef<Marca>(useMemo(marcaElegida, []));
   const textura = useMemo(() => {
-    grabar(lienzo, null);
+    grabar(lienzo, marca.current);
     const t = new CanvasTexture(lienzo);
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
@@ -435,7 +442,7 @@ function Director({ marco, estatico, grupo, encendido, progreso, alListo }: {
   const actividad = useRef(1);
   // Al elegir una tecnología en Stack, el chip gira hasta dejar su tapa derecha,
   // para que se lea la marca; al soltarla vuelve a girar con el scroll.
-  const presentar = useRef(false);
+  const presentar = useRef(useMemo(marcaElegida, []) !== null);
   const mezcla = useRef(0);
 
   useEffect(() => {
