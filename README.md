@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.6.0 completa la coreografía de la escena: el kené original es el piso del procesador y sus líneas brillan en dorado, los 52 pines son las últimas 52 semanas en GitHub y se encienden al bajar, y en Stack cada tecnología muestra los proyectos donde se usó. El menú se desliza hasta cada sección. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.7.0 suma las páginas de caso de SIGA UNIA NBB y SARA, con sus pantallas en una pared curva y datos inventados. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
