@@ -87,17 +87,17 @@ const semanas = (await actividad())?.semanas;
     z-index: -1;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(to bottom, #010409, #070c13 10%, #0d131d 22%, #10161f 32%, #0c111a 50%, #090e15 75%, #080c13);
+    background: linear-gradient(to bottom, var(--color-fondo), #070c13 10%, #0d131d 22%, #10161f 32%, #0c111a 50%, #090e15 75%, #080c13);
     transition:
-      opacity 150ms linear 300ms,
+      opacity 150ms var(--salida) 300ms,
       visibility 0s linear 450ms;
   }
 
   @media (min-width: 64rem) {
     .placa-relleno {
       background:
-        linear-gradient(to left, rgb(1 4 9 / 0.6), transparent 35%),
-        linear-gradient(to bottom, #010409 22%, #0c121c 30%, #182232 42%, #1b2638 50%, #172131 68%, #121a27 88%, #101723);
+        linear-gradient(to left, color-mix(in srgb, var(--color-fondo) 60%, transparent), transparent 35%),
+        linear-gradient(to bottom, var(--color-fondo) 22%, #0c121c 30%, #182232 42%, #1b2638 50%, #172131 68%, #121a27 88%, #101723);
     }
   }
 
