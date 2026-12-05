@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.7.0 suma las páginas de caso de SIGA UNIA NBB y SARA, con sus pantallas en una pared curva y datos inventados. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.8.0 detalla las páginas de caso de SIGA UNIA NBB y SARA: qué hace cada módulo, sus integraciones y su arquitectura (réplicas, Redis, despliegue y límites), con las pantallas en una pared curva. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
@@ -52,7 +52,7 @@ El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D (`Pl
 
 Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll. Los enlaces a las secciones y los comandos de la terminal se deslizan hasta cada una (`src/scripts/desplazamiento.ts`): la misma curva en todos los navegadores, que la rueda, un toque o una tecla cortan al momento; con movimiento reducido el salto es inmediato. En Stack, las tecnologías que se usaron en algún proyecto son botones: al elegir una se ven sus proyectos, con enlace a cada tarjeta, se marcan en Proyectos y su nombre queda grabado en la tapa del procesador, que gira para mostrarla.
 
-Las páginas de caso (`/proyectos/siga-unia-nbb/` y `/proyectos/sara/`) salen de `src/datos/casos.ts`: ficha, contexto, qué hice, decisiones técnicas, resultados y pantallas. Las capturas tienen datos inventados: los nombres, documentos, correos y cifras se cambiaron en la pantalla antes de tomarlas, y van en `public/proyectos/<proyecto>/` en WebP, a 1600 y 960 px. En escritorio se recorren en una pared curva (CSS 3D) con los botones, las flechas, arrastrando o deslizando de lado; en el celular y con movimiento reducido, en una fila con scroll horizontal.
+Las páginas de caso (`/proyectos/siga-unia-nbb/` y `/proyectos/sara/`) salen de `src/datos/casos.ts`: ficha, contexto y cifras, qué hace cada módulo, integraciones, arquitectura (capas, réplicas, despliegue y límites), stack y pantallas, sin datos internos. Las capturas tienen datos inventados: los nombres, documentos, correos y cifras se cambiaron en la pantalla antes de tomarlas, y van en `public/proyectos/<proyecto>/` en WebP, a 1600 y 960 px. En escritorio se recorren en una pared curva (CSS 3D) con los botones, las flechas, arrastrando o deslizando de lado; en el celular y con movimiento reducido, en una fila con scroll horizontal.
 
 `/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?estatico`, la escena quieta.
 
