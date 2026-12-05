@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const BASE = 'http://portafolio.local';
-const PAGINAS = ['/', '/404.html', '/laboratorio/escena/'];
+const PAGINAS = ['/', '/404.html', '/laboratorio/escena/', '/proyectos/siga-unia-nbb/', '/proyectos/sara/'];
 const VISTAS = [
   { nombre: 'escritorio', viewport: { width: 1440, height: 900 } },
   { nombre: 'celular', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -34,6 +34,11 @@ for (const tema of ['dark']) {
     const pagina = await contexto.newPage();
     for (const url of PAGINAS) {
       await pagina.goto(`${BASE}${url}`, { waitUntil: 'load' });
+      // Los bloques a la vista entran con opacidad: se mide cuando ya entraron, no a mitad del fundido.
+      await pagina
+        .waitForFunction(() => [...document.querySelectorAll('[data-entra]')].every((b) => b.classList.contains('entro') || b.getBoundingClientRect().top > innerHeight), null, { timeout: 5000 })
+        .catch(() => {});
+      await pagina.waitForTimeout(600);
       const { violations } = await new AxeBuilder({ page: pagina }).withTags(REGLAS).analyze();
       total += violations.length;
       const estado = violations.length ? `${violations.length} violación(es)` : 'sin violaciones';

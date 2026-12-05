@@ -2,8 +2,9 @@
 // 404: la ruta no existe, y `php artisan route:list` muestra las que sí.
 import Base from '../layouts/Base.astro';
 import { SECCIONES } from '../datos/secciones';
+import { RUTAS_CASOS } from '../datos/casos';
 
-const RUTAS = [{ ruta: '/', nombre: 'Portada' }, ...SECCIONES.map(({ id, nombre }) => ({ ruta: `/#${id}`, nombre }))];
+const RUTAS = [{ ruta: '/', nombre: 'Portada' }, ...SECCIONES.map(({ id, nombre }) => ({ ruta: `/#${id}`, nombre })), ...RUTAS_CASOS];
 ---
 
 <Base titulo="Página no encontrada - Yoshio Onuki Navas" indexar={false}>
