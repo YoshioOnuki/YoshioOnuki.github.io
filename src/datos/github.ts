@@ -9,7 +9,13 @@ const USUARIO = 'YoshioOnuki';
 const CALENDARIO = 'contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }';
 const UN_DIA = 86_400_000;
 
-export type Actividad = { total: string; rachaActual: string; rachaMax: string };
+export type Actividad = {
+  total: string;
+  rachaActual: string;
+  rachaMax: string;
+  /** Contribuciones de cada una de las últimas 52 semanas, de la más antigua a la actual: los pines del procesador. */
+  semanas: number[];
+};
 
 type Calendario = {
   totalContributions: number;
@@ -85,10 +91,15 @@ async function calcular(token: string): Promise<Actividad> {
   const plural = new Intl.PluralRules('es');
   const enDias = (n: number) => `${numero.format(n)} ${plural.select(n) === 'one' ? 'día' : 'días'}`;
 
+  const semanas = user.contributionsCollection.contributionCalendar.weeks
+    .slice(-52)
+    .map((semana) => semana.contributionDays.reduce((suma, dia) => suma + dia.contributionCount, 0));
+
   return {
     total: numero.format(user.contributionsCollection.contributionCalendar.totalContributions),
     rachaActual: enDias(rachaActual),
     rachaMax: enDias(rachaMax),
+    semanas,
   };
 }
 

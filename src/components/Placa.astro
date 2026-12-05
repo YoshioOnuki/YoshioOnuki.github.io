@@ -3,10 +3,14 @@
 // portada el procesador está junto al texto; al bajar viaja a la columna de la
 // derecha y gira con el scroll. En escritorio las secciones dejan libre esa
 // columna. Se carga después del texto, en todo equipo con WebGL 2; sin él (o si
-// falla) la portada muestra un póster quieto de la misma escena.
+// falla) la portada muestra un póster quieto de la misma escena. Los pines del
+// procesador son las últimas 52 semanas en GitHub, leídas al compilar.
+import { actividad } from '../datos/github';
+
+const semanas = (await actividad())?.semanas;
 ---
 
-<div class="placa" data-placa aria-hidden="true"></div>
+<div class="placa" data-placa data-semanas={semanas?.join(',')} aria-hidden="true"></div>
 
 <script>
   import { alCambiar, movimientoCompleto } from '../scripts/movimiento';
@@ -15,6 +19,7 @@
   const placa = document.querySelector<HTMLElement>('[data-placa]')!;
   const texto = document.querySelector<HTMLElement>('[data-portada-texto]');
   const contenido = document.querySelector<HTMLElement>('main > .seccion > .contenedor');
+  const semanas = placa.dataset.semanas?.split(',').map(Number);
 
   type Modulo = typeof import('../escena/montar');
   let modulo: Modulo | null = null;
@@ -42,6 +47,7 @@
       estatico: !movimientoCompleto(),
       texto,
       contenido,
+      semanas,
       alListo: () => raiz.classList.add('con-escena'),
       alFallar: () => {
         fallo = true;

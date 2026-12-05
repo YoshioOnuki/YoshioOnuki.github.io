@@ -41,16 +41,16 @@ src/
 ├── layouts/        Base.astro: <head>, movimiento sin parpadeo, cabecera y pie
 ├── components/     una sección por archivo: Portada, SobreMi (la terminal), Proyectos, Stack…
 ├── datos/          proyectos (los del perfil), stack, trayectoria, secciones y la actividad de GitHub
-├── scripts/        movimiento.ts: el movimiento reducido del sistema
+├── scripts/        movimiento.ts (el movimiento reducido del sistema) y desplazamiento.ts
 ├── escena/         la escena 3D en React (el procesador en su estudio)
 └── estilos/        tokens.css (generado) y base.css
-scripts/            tokens.mjs, peso.mjs y accesibilidad.mjs
+scripts/            tokens.mjs, peso.mjs, accesibilidad.mjs y kene-lineas.py
 public/             favicon, íconos del stack, el kené original y el póster de la escena
 ```
 
-El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D (`Placa.astro` y `src/escena/Estudio.tsx`), un lienzo fijo detrás de la página de inicio. El procesador es el protagonista: cerámica oscura, pines dorados y la sigla `</>` encendida, flotando sobre un piso negro que lo refleja, con luz de estudio. En la portada está junto al texto; al bajar viaja a la columna de la derecha y gira con el scroll. En escritorio las secciones dejan libre esa columna; en el celular el procesador acompaña solo a la portada. Se carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2, con la densidad de píxeles de la pantalla (hasta 2), y la baja hasta 1 si el equipo no da abasto. Con movimiento reducido en el sistema queda quieto y se va con la portada. Sin WebGL 2, o si algo falla, la portada muestra un póster de la escena.
+El sitio no tiene ajustes: siempre es oscuro y siempre muestra la escena 3D (`Placa.astro` y `src/escena/Estudio.tsx`), un lienzo fijo detrás de la página de inicio. El procesador es el protagonista: cerámica oscura, pines dorados y la sigla `</>` encendida, flotando sobre un piso negro que lo refleja, con luz de estudio. En la portada está junto al texto; al bajar viaja a la columna de la derecha y gira con el scroll. Debajo, el kené original hace de piso, con el chip en su centro. Los 52 pines son las últimas 52 semanas en GitHub (se leen al compilar): al bajar se encienden en orden, cada uno según las contribuciones de su semana, mientras las líneas del kené brillan en dorado alrededor del chip y el brillo se abre hasta cubrir el piso en Contacto. Lo encendido ya no se apaga. En escritorio las secciones dejan libre esa columna; en el celular el procesador acompaña solo a la portada. Se carga después del texto, cuando el navegador está libre, en todo equipo con WebGL 2, con la densidad de píxeles de la pantalla (hasta 2), y la baja hasta 1 si el equipo no da abasto. Con movimiento reducido en el sistema queda quieto y se va con la portada. Sin WebGL 2, o si algo falla, la portada muestra un póster de la escena.
 
-Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll. Los enlaces a las secciones y los comandos de la terminal se deslizan hasta cada una (`src/scripts/desplazamiento.ts`): la misma curva en todos los navegadores, que la rueda, un toque o una tecla cortan al momento; con movimiento reducido el salto es inmediato.
+Los bloques de cada sección aparecen una vez al llegar a la pantalla (`Entradas.astro`) y la línea de la trayectoria se enciende con el scroll. Los enlaces a las secciones y los comandos de la terminal se deslizan hasta cada una (`src/scripts/desplazamiento.ts`): la misma curva en todos los navegadores, que la rueda, un toque o una tecla cortan al momento; con movimiento reducido el salto es inmediato. En Stack, las tecnologías que se usaron en algún proyecto son botones: al elegir una se ven sus proyectos, con enlace a cada tarjeta, se marcan en Proyectos y su nombre queda grabado en la tapa del procesador, que gira para mostrarla.
 
 `/laboratorio/escena/` muestra la misma escena a pantalla completa: no se indexa ni se enlaza. Con `?diagnostico` muestra los FPS y con `?estatico`, la escena quieta.
 
@@ -62,4 +62,4 @@ GitFlow: `main` es lo publicado y solo recibe `release/*` y `hotfix/*`, cada una
 
 ## Créditos
 
-El kené es arte del pueblo shipibo-konibo; la imagen original viene del SIGA UNIA NBB y se muestra sin redibujar, en Sobre mí y como una tela tenue bajo el procesador. Los íconos del stack son de [skillicons.dev](https://skillicons.dev) (MIT); ver `public/iconos/LICENCIA.md`.
+El kené es arte del pueblo shipibo-konibo; la imagen original viene del SIGA UNIA NBB y se muestra sin redibujar, como el piso del procesador. Sus líneas brillan con una máscara sacada de la misma imagen (`scripts/kene-lineas.py`). Los íconos del stack son de [skillicons.dev](https://skillicons.dev) (MIT); ver `public/iconos/LICENCIA.md`.
