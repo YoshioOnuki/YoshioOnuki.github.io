@@ -104,6 +104,8 @@ const CAPAS = [
             <li>
               <h3>
                 {nombre}
+                {/* La coma oculta separa el estado del nombre al leerlo: «Recursos humanos, En desarrollo». */}
+                {estado && <span class="visualmente-oculto">, </span>}
                 {estado && <span class="modulo-estado">{estado}</span>}
               </h3>
               {funciones.length > 0 && (
