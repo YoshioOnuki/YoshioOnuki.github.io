@@ -20,7 +20,16 @@ const CAPAS = [
 ] as const;
 ---
 
-<Base titulo={`${proyecto.nombre} - Yoshio Onuki Navas`} descripcion={caso.resumen}>
+<Base
+  titulo={`${proyecto.nombre} - Yoshio Onuki Navas`}
+  descripcion={caso.resumen}
+  imagen={{
+    ruta: `/compartir/${caso.slug}.jpg`,
+    // La imagen es la pantalla de acceso recortada: su texto empieza como el de esa
+    // captura («del SIGA UNIA NBB», «de SARA») y nombra solo lo que entra en el corte.
+    alt: `${caso.pantallas.find(({ archivo }) => archivo === 'acceso')!.alt.split(':')[0]}, con el formulario de ingreso y la portada de la universidad.`,
+  }}
+>
   <section class="caso-cabeza" aria-labelledby="titulo-caso">
     <div class="contenedor">
       <nav class="ruta" aria-label="Ruta">

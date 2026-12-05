@@ -14,6 +14,8 @@ interface Props {
   indexar?: boolean;
   /** Las páginas de prueba (laboratorio) van sin cabecera ni pie. */
   marco?: boolean;
+  /** La imagen que se ve al compartir el enlace: 1200 × 630 px, en public/compartir/. */
+  imagen?: { ruta: string; alt: string };
 }
 
 const {
@@ -21,9 +23,14 @@ const {
   descripcion = 'Desarrollador de software en la Universidad Nacional Intercultural de la Amazonía, en Pucallpa (Perú). Sistemas web con Laravel, Livewire y bases de datos relacionales.',
   indexar = true,
   marco = true,
+  imagen = {
+    ruta: '/compartir/inicio.jpg',
+    alt: 'Yoshio Onuki Navas, desarrollador de software, junto al procesador de su portada sobre un piso de kené.',
+  },
 } = Astro.props;
 
 const canonica = new URL(Astro.url.pathname, Astro.site);
+const imagenAbsoluta = new URL(imagen.ruta, Astro.site);
 ---
 
 <!doctype html>
@@ -39,7 +46,13 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={imagenAbsoluta} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imagen.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={imagen.alt} />
     <meta name="theme-color" content="#010409" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
