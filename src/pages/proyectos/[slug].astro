@@ -25,7 +25,9 @@ const CAPAS = [
   descripcion={caso.resumen}
   imagen={{
     ruta: `/compartir/${caso.slug}.jpg`,
-    alt: `Pantalla de acceso de ${proyecto.nombre}, con el formulario de ingreso y la portada de la universidad.`,
+    // La imagen es la pantalla de acceso recortada: su texto empieza como el de esa
+    // captura («del SIGA UNIA NBB», «de SARA») y nombra solo lo que entra en el corte.
+    alt: `${caso.pantallas.find(({ archivo }) => archivo === 'acceso')!.alt.split(':')[0]}, con el formulario de ingreso y la portada de la universidad.`,
   }}
 >
   <section class="caso-cabeza" aria-labelledby="titulo-caso">
