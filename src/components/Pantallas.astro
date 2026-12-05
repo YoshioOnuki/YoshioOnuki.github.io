@@ -84,8 +84,9 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
       pared.style.setProperty('--actual', String(actual));
       pantallas.forEach((pantalla, i) => (pantalla.dataset.distancia = String(Math.min(Math.abs(i - actual), 2))));
       posicion.textContent = `${actual + 1} de ${pantallas.length}`;
-      anterior.disabled = actual === 0;
-      siguiente.disabled = actual === pantallas.length - 1;
+      // aria-disabled y no disabled: en los extremos el botón conserva el foco del teclado.
+      anterior.setAttribute('aria-disabled', String(actual === 0));
+      siguiente.setAttribute('aria-disabled', String(actual === pantallas.length - 1));
       if (!curva() && !desdeLaFila) {
         const objetivo = pantallas[actual];
         cinta.scrollTo({ left: objetivo.offsetLeft - (cinta.clientWidth - objetivo.clientWidth) / 2, behavior: movimientoCompleto() ? 'smooth' : 'instant' });
@@ -97,8 +98,9 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
       mostrar(actual);
     }
 
-    anterior.addEventListener('click', () => mostrar(actual - 1));
-    siguiente.addEventListener('click', () => mostrar(actual + 1));
+    const disponible = (boton: HTMLButtonElement) => boton.getAttribute('aria-disabled') !== 'true';
+    anterior.addEventListener('click', () => disponible(anterior) && mostrar(actual - 1));
+    siguiente.addEventListener('click', () => disponible(siguiente) && mostrar(actual + 1));
     cinta.addEventListener('keydown', (evento) => {
       const pasos: Record<string, number> = { ArrowLeft: actual - 1, ArrowRight: actual + 1, Home: 0, End: pantallas.length - 1 };
       if (!(evento.key in pasos)) return;
@@ -273,9 +275,13 @@ const ruta = (archivo: string, ancho: number) => `/proyectos/${caso.carpeta}/${a
     margin-block-start: 1.5rem;
   }
 
-  .pared-controles .boton:disabled {
+  .pared-controles .boton[aria-disabled='true'] {
     opacity: 0.45;
     cursor: default;
+  }
+
+  :root[data-movimiento='completo'] .pared-controles .boton[aria-disabled='true']:active {
+    transform: none;
   }
 
   .pared-controles svg {
