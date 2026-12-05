@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.7.0 suma las páginas de caso de SIGA UNIA NBB y SARA, con sus pantallas en una pared curva y datos inventados. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.8.0 detalla las páginas de caso de SIGA UNIA NBB y SARA: qué hace cada módulo, sus integraciones y su arquitectura (réplicas, Redis, despliegue y límites), con las pantallas en una pared curva. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
