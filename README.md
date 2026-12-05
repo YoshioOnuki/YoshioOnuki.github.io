@@ -2,7 +2,7 @@
 
 Sitio personal de Yoshio Onuki Navas, desarrollador de software en la Universidad Nacional Intercultural de la Amazonía (Pucallpa, Perú). Se publica en https://yoshioonuki.github.io/.
 
-La versión 2.9.0 cuenta en el Stack todas las tecnologías que usa cada proyecto y suma a SARA Bienestar universitario, en diseño, y su pantalla de acceso. Las páginas de caso de SIGA UNIA NBB y SARA detallan qué hace cada módulo, sus integraciones y su arquitectura (réplicas, Redis, despliegue y límites), con las pantallas en una pared curva. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
+La versión 2.10.0 suma a SARA cinco pantallas internas con datos inventados (módulos, roles, montos de Admisión, arqueos de Caja y menú semanal) y hace que la página de inicio tenga su fondo desde el primer momento: al bajar, nada aparece tarde. El ícono de la pestaña es siempre el chip oscuro de la marca. El Stack cuenta todas las tecnologías que usa cada proyecto, y SARA incluye Bienestar universitario, en diseño. Las páginas de caso de SIGA UNIA NBB y SARA detallan qué hace cada módulo, sus integraciones y su arquitectura (réplicas, Redis, despliegue y límites), con las pantallas en una pared curva. La escena acompaña el recorrido: el kené original es el piso del procesador, los 52 pines son las últimas 52 semanas en GitHub y en Stack cada tecnología muestra sus proyectos. El sitio es solo oscuro y no tiene ajustes. El sitio anterior quedó guardado con la etiqueta `v1.0.0`.
 
 ## Stack
 
