@@ -84,12 +84,15 @@ const imagenAbsoluta = new URL(imagen.ruta, Astro.site);
       import { enlazarSecciones } from '../scripts/desplazamiento';
       enlazarSecciones();
 
-      // Al llegar desde otra página a una sección (/#proyectos), el foco va a su
-      // título, como cuando se desliza dentro de la misma página.
+      // Después de cambiar de página, el foco va a la vista nueva (el título lo
+      // anuncia Astro): al título de la sección si se llegó a una (/#proyectos), como
+      // al deslizarse dentro de la página, y si no, al contenido. Así el teclado no
+      // vuelve a recorrer la cabecera; estos destinos no muestran anillo.
       document.addEventListener('astro:after-swap', () => {
         const id = decodeURIComponent(location.hash.slice(1));
         const seccion = id ? document.getElementById(id) : null;
-        seccion?.querySelector<HTMLElement>('h2, h3')?.focus({ preventScroll: true });
+        const destino = seccion?.querySelector<HTMLElement>('h2, h3') ?? document.getElementById('contenido');
+        destino?.focus({ preventScroll: true });
       });
     </script>
   </body>
