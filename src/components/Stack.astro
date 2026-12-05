@@ -1,6 +1,12 @@
 ---
 // Stack: los tres grupos del perfil, cada tecnología con su ícono (versión oscura).
-import { GRUPOS, TAMBIEN } from '../datos/stack';
+// Las que se usaron en algún proyecto son botones (una a la vez, con aria-pressed):
+// al elegir una se ven sus proyectos con enlace a cada tarjeta, se marcan en
+// Proyectos y su nombre queda grabado en la tapa del procesador. Sin JavaScript,
+// la lista se ve igual y cada tecnología dice en cuántos proyectos está.
+import { GRUPOS, TAMBIEN, proyectosCon } from '../datos/stack';
+
+const enProyectos = (n: number) => `${n} ${n === 1 ? 'proyecto' : 'proyectos'}`;
 ---
 
 <section id="stack" class="seccion" aria-labelledby="titulo-stack">
@@ -8,6 +14,7 @@ import { GRUPOS, TAMBIEN } from '../datos/stack';
     <div class="seccion-cabeza">
       <p class="etiqueta-seccion" aria-hidden="true">php artisan stack</p>
       <h2 id="titulo-stack" class="titulo-seccion" tabindex="-1">Stack</h2>
+      <p class="intro-seccion">Elige una tecnología para ver en qué proyectos la usé.</p>
     </div>
 
     <div class="grupos">
@@ -15,22 +22,91 @@ import { GRUPOS, TAMBIEN } from '../datos/stack';
         GRUPOS.map(({ titulo, items }) => (
           <div class="grupo">
             <h3 class="grupo-titulo">{titulo}</h3>
-            <ul class="tecnologias">
-              {items.map(([archivo, nombre]) => (
-                <li class="tecnologia">
-                  <img src={`/iconos/oscuro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
-                  <span>{nombre}</span>
-                </li>
-              ))}
-            </ul>
+            <div class="grupo-cuerpo">
+              <ul class="tecnologias">
+                {items.map(([archivo, nombre]) => {
+                  const usos = proyectosCon(nombre);
+                  return (
+                    <li>
+                      {usos.length > 0 ? (
+                        <button
+                          type="button"
+                          class="tecnologia tecnologia-boton"
+                          aria-pressed="false"
+                          aria-controls={`usos-${archivo}`}
+                          data-tecnologia={nombre}
+                          data-proyectos={usos.map(({ id }) => id).join(' ')}
+                        >
+                          <img src={`/iconos/oscuro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
+                          <span class="tecnologia-texto">
+                            <span>{nombre}</span>
+                            <span class="tecnologia-usos">{enProyectos(usos.length)}</span>
+                          </span>
+                        </button>
+                      ) : (
+                        <span class="tecnologia">
+                          <img src={`/iconos/oscuro/${archivo}.svg`} alt="" width="40" height="40" loading="lazy" />
+                          <span>{nombre}</span>
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {items.map(([archivo, nombre]) => {
+                const usos = proyectosCon(nombre);
+                return (
+                  usos.length > 0 && (
+                    <div id={`usos-${archivo}`} class="usos" hidden>
+                      <p class="usos-titulo">Proyectos con {nombre}</p>
+                      <ul class="usos-lista">
+                        {usos.map(({ id, nombre: proyecto }) => (
+                          <li>
+                            <a href={`#${id}`}>{proyecto}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                );
+              })}
+            </div>
           </div>
         ))
       }
     </div>
 
+    <p class="visualmente-oculto" role="status" data-anuncio></p>
     <p class="tambien texto-tenue">{TAMBIEN}</p>
   </div>
 </section>
+
+<script>
+  // Una tecnología a la vez: muestra sus proyectos, los marca en Proyectos, lo
+  // anuncia y le pasa la marca al procesador. Elegirla otra vez la suelta.
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-tecnologia]')];
+  const anuncio = document.querySelector<HTMLElement>('[data-anuncio]')!;
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('.proyecto[id]')];
+  const plural = new Intl.PluralRules('es');
+
+  function elegir(elegido: HTMLButtonElement | null) {
+    for (const boton of botones) {
+      const activo = boton === elegido;
+      boton.setAttribute('aria-pressed', String(activo));
+      const lista = document.getElementById(boton.getAttribute('aria-controls') ?? '');
+      if (lista) lista.hidden = !activo;
+    }
+    const ids = elegido?.dataset.proyectos?.split(' ') ?? [];
+    for (const tarjeta of tarjetas) tarjeta.toggleAttribute('data-resaltado', ids.includes(tarjeta.id));
+    const nombre = elegido?.dataset.tecnologia;
+    anuncio.textContent = nombre ? `${nombre}: ${ids.length} ${plural.select(ids.length) === 'one' ? 'proyecto' : 'proyectos'}` : '';
+    dispatchEvent(new CustomEvent('tecnologia', { detail: nombre ? { nombre, proyectos: ids.length } : null }));
+  }
+
+  for (const boton of botones) {
+    boton.addEventListener('click', () => elegir(boton.getAttribute('aria-pressed') === 'true' ? null : boton));
+  }
+</script>
 
 <style>
   .grupos {
@@ -72,10 +148,16 @@ import { GRUPOS, TAMBIEN } from '../datos/stack';
     list-style: none;
   }
 
+  .tecnologias > li {
+    display: flex;
+  }
+
   .tecnologia {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    min-width: 0;
     min-height: 3.5rem;
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--color-borde);
@@ -89,6 +171,91 @@ import { GRUPOS, TAMBIEN } from '../datos/stack';
     flex: none;
     width: 2.25rem;
     height: 2.25rem;
+  }
+
+  .tecnologia-boton {
+    color: inherit;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tecnologia-texto {
+    display: grid;
+  }
+
+  .tecnologia-usos {
+    color: var(--color-texto-tenue);
+    font-size: 0.8125rem;
+  }
+
+  /* Elegida: el borde se vuelve doble y la superficie sube un tono, no solo cambia de color. */
+  .tecnologia-boton[aria-pressed='true'] {
+    border-color: var(--color-acento-vivo);
+    box-shadow: inset 0 0 0 1px var(--color-acento-vivo);
+    background: var(--color-elevado);
+  }
+
+  @media (hover: hover) {
+    .tecnologia-boton {
+      transition: border-color 150ms ease;
+    }
+
+    .tecnologia-boton:hover {
+      border-color: var(--color-trazo);
+    }
+
+    .tecnologia-boton[aria-pressed='true']:hover {
+      border-color: var(--color-acento-vivo);
+    }
+  }
+
+  :root[data-movimiento='completo'] .tecnologia-boton {
+    transition-property: transform, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  :root[data-movimiento='completo'] .tecnologia-boton:active {
+    transform: scale(0.96);
+  }
+
+  .usos:not([hidden]) {
+    display: grid;
+    gap: 0.25rem;
+    margin-block-start: 1rem;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    background: var(--color-superficie);
+    transition: opacity 200ms var(--salida);
+  }
+
+  @starting-style {
+    .usos:not([hidden]) {
+      opacity: 0;
+    }
+  }
+
+  .usos-titulo {
+    color: var(--color-texto-tenue);
+    font-size: 0.875rem;
+  }
+
+  .usos-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .usos-lista a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   .tambien {

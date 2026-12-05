@@ -20,14 +20,14 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
     <ul class="proyectos">
       {
         PROYECTOS.map((proyecto) => (
-          <li class="proyecto">
+          <li class="proyecto" id={proyecto.id}>
             <article aria-labelledby={`proyecto-${proyecto.id}`}>
               <div class="proyecto-cabeza">
                 <span class="proyecto-icono">
                   <Icono nombre={proyecto.icono} />
                 </span>
                 <div>
-                  <h3 id={`proyecto-${proyecto.id}`} class="proyecto-nombre">
+                  <h3 id={`proyecto-${proyecto.id}`} class="proyecto-nombre" tabindex="-1">
                     {proyecto.nombre}
                   </h3>
                   <p class="proyecto-origen">{proyecto.origen}</p>
@@ -99,6 +99,12 @@ const partes = (url: string) => destino(url).split(/(?<=\/)/);
     .proyecto article:hover {
       border-color: var(--color-trazo);
     }
+  }
+
+  /* Los proyectos de la tecnología elegida en Stack. */
+  .proyecto[data-resaltado] article,
+  .proyecto[data-resaltado] article:hover {
+    border-color: var(--color-acento-vivo);
   }
 
   .proyecto-cabeza {
