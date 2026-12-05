@@ -58,5 +58,10 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     {marco && <Pie />}
+    <script>
+      // Los enlaces a las secciones de esta misma página se deslizan en lugar de saltar.
+      import { enlazarSecciones } from '../scripts/desplazamiento';
+      enlazarSecciones();
+    </script>
   </body>
 </html>

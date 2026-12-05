@@ -134,6 +134,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
 
 <script>
   import { SECCIONES } from '../datos/secciones';
+  import { irA } from '../scripts/desplazamiento';
   import { movimientoCompleto } from '../scripts/movimiento';
 
   const terminal = document.querySelector<HTMLElement>('[data-terminal]')!;
@@ -201,10 +202,7 @@ const ATAJOS = ['ayuda', 'proyectos', 'stack', 'contacto'];
 
   function ir(id: string) {
     const seccion = document.getElementById(id);
-    if (!seccion) return;
-    history.replaceState(null, '', `#${id}`);
-    seccion.scrollIntoView({ behavior: movimientoCompleto() ? 'smooth' : 'auto', block: 'start' });
-    seccion.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    if (seccion) irA(seccion, 'reemplazar');
   }
 
   function ejecutar(escrito: string) {
