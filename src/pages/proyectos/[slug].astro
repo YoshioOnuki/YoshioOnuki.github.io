@@ -20,7 +20,14 @@ const CAPAS = [
 ] as const;
 ---
 
-<Base titulo={`${proyecto.nombre} - Yoshio Onuki Navas`} descripcion={caso.resumen}>
+<Base
+  titulo={`${proyecto.nombre} - Yoshio Onuki Navas`}
+  descripcion={caso.resumen}
+  imagen={{
+    ruta: `/compartir/${caso.slug}.jpg`,
+    alt: `Pantalla de acceso de ${proyecto.nombre}, con el formulario de ingreso y la portada de la universidad.`,
+  }}
+>
   <section class="caso-cabeza" aria-labelledby="titulo-caso">
     <div class="contenedor">
       <nav class="ruta" aria-label="Ruta">
